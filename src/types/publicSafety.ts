@@ -8,7 +8,7 @@ export type ScamCheckCategory =
   | 'known_warning'
   | 'caution'
   | 'no_known_reports'
-  | 'unable_to_verify';
+  | 'insufficient_data';
 
 export type ScamReportCategory =
   | 'upi_scam'
@@ -96,6 +96,11 @@ export interface ScamCheckResponse {
   demoMode: boolean;
   dataSourceLabel: string;
   dataSourceLabelHi: string;
+  reason: string;
+  reasonHi: string;
+  limitations: string[];
+  limitationsHi: string[];
+  lastCheckedAt: string;
   sourcesChecked: EvidenceSourceItem[];
   officialResources: OfficialResourceLink[];
   analysis: {

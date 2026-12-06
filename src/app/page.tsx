@@ -143,6 +143,7 @@ export default function CrimeGraphPublicSafetyApp() {
 
       <PublicFooter
         language={language}
+        mode={mode}
         onSelectTab={handleSelectTab}
         onOpenAdvancedInvestigation={() => setAdvancedMode(true)}
       />

@@ -375,7 +375,7 @@ export const TRANSLATIONS: Record<
     },
     footer: {
       emergency: 'Emergency Fraud Help (India): Dial 1930 or visit cybercrime.gov.in • Always verify official local helplines.',
-      privacy: 'CrimeGraph AI – Public Safety Edition • Transparent Demo & Community Awareness Mode',
+      privacy: 'CrimeGraph AI – Public Safety Edition • Production Mode (Live Configured Sources Only)',
       rights: 'Stay Aware. Check Before You Trust. Stay Safe.',
     },
   },

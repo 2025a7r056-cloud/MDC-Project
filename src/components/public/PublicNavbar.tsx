@@ -88,7 +88,13 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
                     : 'bg-teal-50 text-teal-800 border-teal-200'
                 }`}
               >
-                {mode === 'demo' ? 'Demo Mode' : 'Live Public Safety'}
+                {mode === 'demo'
+                  ? language === 'hi'
+                    ? 'डेमो मोड'
+                    : 'Demo Mode'
+                  : language === 'hi'
+                  ? 'प्रोडक्शन मोड'
+                  : 'Production Mode'}
               </span>
             </div>
             <p className="text-xs text-slate-500 hidden sm:block">
@@ -134,7 +140,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
               }`}
               title="Use real configured sources only"
             >
-              {language === 'hi' ? 'प्रोडक्शन' : 'Live'}
+              {language === 'hi' ? 'प्रोडक्शन' : 'Production'}
             </button>
             <button
               onClick={() => onChangeMode('demo')}
@@ -212,7 +218,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
                   mode === 'production' ? 'bg-teal-600 text-white' : 'text-slate-700'
                 }`}
               >
-                Live
+                {language === 'hi' ? 'प्रोडक्शन' : 'Production'}
               </button>
               <button
                 onClick={() => onChangeMode('demo')}

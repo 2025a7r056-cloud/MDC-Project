@@ -2,22 +2,32 @@
 
 import React from 'react';
 import { PhoneCall, ShieldCheck, ExternalLink, Lock } from 'lucide-react';
-import { Language } from '@/types/publicSafety';
+import { AppMode, Language } from '@/types/publicSafety';
 import { TRANSLATIONS } from '@/lib/i18n';
 import { PublicTab } from './PublicNavbar';
 
 interface PublicFooterProps {
   language: Language;
+  mode: AppMode;
   onSelectTab: (tab: PublicTab) => void;
   onOpenAdvancedInvestigation: () => void;
 }
 
 export const PublicFooter: React.FC<PublicFooterProps> = ({
   language,
+  mode,
   onSelectTab,
   onOpenAdvancedInvestigation,
 }) => {
   const t = TRANSLATIONS[language];
+  const modeStatusText =
+    mode === 'demo'
+      ? language === 'hi'
+        ? 'CrimeGraph AI – जन सुरक्षा संस्करण • डेमो मोड सक्रिय (नमूना डेटा शामिल है)'
+        : 'CrimeGraph AI – Public Safety Edition • Demonstration Mode (Includes Simulated Sample Data)'
+      : language === 'hi'
+      ? 'CrimeGraph AI – जन सुरक्षा संस्करण • लाइव प्रोडक्शन मोड (केवल वास्तविक स्रोत और स्वीकृत रिपोर्ट)'
+      : 'CrimeGraph AI – Public Safety Edition • Production Mode (Live Sources & Moderated Reports Only)';
 
   return (
     <footer className="bg-[#0F294A] text-slate-200 border-t border-slate-800 mt-16">
@@ -30,7 +40,7 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({
             </div>
             <div>
               <p className="text-sm font-semibold text-white">{t.footer.emergency}</p>
-              <p className="text-xs text-slate-300 mt-1">{t.footer.privacy}</p>
+              <p className="text-xs text-slate-300 mt-1">{modeStatusText}</p>
             </div>
           </div>
           <a

@@ -276,7 +276,7 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
           icon: CheckCircle2,
           iconColor: 'text-green-600',
         };
-      case 'unable_to_verify':
+      case 'insufficient_data':
         return {
           wrap: 'bg-slate-100 border-slate-300 text-slate-900',
           icon: HelpCircle,
@@ -304,9 +304,15 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
   const liveQuickSamples = [
     {
       type: 'url' as ScamCheckType,
-      labelEn: 'Official Portal (Live Check)',
-      labelHi: 'आधिकारिक पोर्टल (लाइव जांच)',
+      labelEn: 'Official Portal (Live URL)',
+      labelHi: 'आधिकारिक पोर्टल (लाइव URL)',
       value: 'https://cybercrime.gov.in',
+    },
+    {
+      type: 'email' as ScamCheckType,
+      labelEn: 'Verified Email (Live MX/DMARC)',
+      labelHi: 'सत्यापित ईमेल (लाइव जांच)',
+      value: 'support@google.com',
     },
     {
       type: 'phone' as ScamCheckType,
@@ -316,8 +322,8 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
     },
     {
       type: 'upi' as ScamCheckType,
-      labelEn: 'Test Suspicious Support UPI',
-      labelHi: 'संदिग्ध सपोर्ट UPI उदाहरण',
+      labelEn: 'Caution Support UPI',
+      labelHi: 'संदिग्ध सपोर्ट UPI',
       value: 'helpdesk.kyc@okaxis',
     },
   ];
@@ -547,14 +553,43 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
             );
           })()}
 
-          {/* B. ANALYSIS + VERIFIABLE SOURCES & DATES */}
+          {/* B. ANALYSIS + VERIFIABLE SOURCES, REASON, LAST CHECKED TIME & LIMITATIONS */}
           <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <h3 className="text-lg font-bold text-[#0F294A]">{t.scamCheck.resultSectionB}</h3>
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                <Calendar className="w-3.5 h-3.5" />
-                <span>{new Date(result.checkedAt).toLocaleString()}</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                <Calendar className="w-3.5 h-3.5 text-teal-600" />
+                <span>
+                  {isHi ? 'अंतिम जांच समय' : 'Last checked'}:{' '}
+                  {new Date(result.lastCheckedAt || result.checkedAt).toLocaleString()}
+                </span>
               </span>
+            </div>
+
+            {/* Key Transparency Cards: Source, Reason & Limitations */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200">
+                <div className="text-xs font-bold uppercase text-[#0F294A]">
+                  {isHi ? 'डेटा स्रोत और कारण (Source & Reason)' : 'Data Sources & Reason'}
+                </div>
+                <p className="text-xs font-semibold text-teal-800 mt-1">
+                  {isHi ? result.dataSourceLabelHi : result.dataSourceLabel}
+                </p>
+                <p className="text-sm text-slate-800 mt-1.5 leading-relaxed">
+                  {isHi ? result.reasonHi : result.reason}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-orange-50/60 border border-orange-200">
+                <div className="text-xs font-bold uppercase text-orange-950">
+                  {isHi ? 'सीमाएं और अनुपलब्ध डेटा (Limitations)' : 'Limitations & Unavailable Data'}
+                </div>
+                <ul className="space-y-1 text-xs sm:text-sm text-slate-800 mt-1.5 list-disc pl-4">
+                  {(isHi ? result.limitationsHi : result.limitations).slice(0, 3).map((lim, i) => (
+                    <li key={i}>{lim}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             {/* Source-by-Source Verification Ledger */}
