@@ -18,13 +18,13 @@ const ThemeContext = createContext<ThemeContextType>({
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>('dark');
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('dark');
+  const [theme, setThemeState] = useState<Theme>('light');
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
   const [mounted, setMounted] = useState(false);
 
-  // Initialize theme from localStorage or default to 'dark'
+  // Initialize theme from localStorage or default to 'light' for Public Safety Edition
   useEffect(() => {
-    const savedTheme = (localStorage.getItem('crimegraph-theme') as Theme) || 'dark';
+    const savedTheme = (localStorage.getItem('crimegraph-theme') as Theme) || 'light';
     setThemeState(savedTheme);
     setMounted(true);
   }, []);
@@ -33,7 +33,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     if (!mounted) return;
 
-    let targetTheme: ResolvedTheme = 'dark';
+    let targetTheme: ResolvedTheme = 'light';
 
     if (theme === 'system') {
       const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;

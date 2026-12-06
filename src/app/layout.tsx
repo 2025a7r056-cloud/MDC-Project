@@ -3,8 +3,9 @@ import './globals.css';
 import { ThemeProvider } from '@/lib/themeContext';
 
 export const metadata: Metadata = {
-  title: 'CrimeGraph AI — AI-Powered Criminal Network Analysis System',
-  description: 'Connecting Evidence. Revealing Patterns. Supporting Investigations. Next-generation graph intelligence platform for transnational criminal network analysis.',
+  title: 'CrimeGraph AI – Your Smart Public Safety Assistant',
+  description:
+    'Stay Aware. Check Before You Trust. Stay Safe. Check suspicious phone numbers, UPI IDs, websites, and emails before you trust them.',
 };
 
 export default function RootLayout({
@@ -13,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="light" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -21,11 +22,11 @@ export default function RootLayout({
               (function() {
                 try {
                   var stored = localStorage.getItem('crimegraph-theme');
-                  var theme = stored || 'dark';
+                  var theme = stored || 'light';
                   var root = document.documentElement;
-                  if (theme === 'light') {
-                    root.classList.remove('dark');
-                    root.classList.add('light');
+                  if (theme === 'dark') {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
                   } else if (theme === 'system') {
                     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                     if (prefersDark) {
@@ -36,8 +37,8 @@ export default function RootLayout({
                       root.classList.add('light');
                     }
                   } else {
-                    root.classList.add('dark');
-                    root.classList.remove('light');
+                    root.classList.remove('dark');
+                    root.classList.add('light');
                   }
                 } catch (e) {}
               })();
@@ -45,7 +46,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-slate-50 dark:bg-[#080706] text-slate-900 dark:text-[#f4ede1] min-h-screen selection:bg-[#dfd5bf]/30 selection:text-[#14120f] dark:selection:text-[#f4ede1] transition-colors duration-200 antialiased">
+      <body className="bg-slate-50 text-slate-900 min-h-screen selection:bg-blue-100 selection:text-slate-900 transition-colors duration-200 antialiased">
         <ThemeProvider>
           {children}
         </ThemeProvider>
