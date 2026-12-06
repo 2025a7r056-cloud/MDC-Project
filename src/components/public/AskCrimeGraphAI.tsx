@@ -38,6 +38,24 @@ export const AskCrimeGraphAI: React.FC<AskCrimeGraphAIProps> = ({ language }) =>
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0].id === 'welcome') {
+        return [
+          {
+            ...prev[0],
+            content:
+              language === 'hi'
+                ? 'नमस्ते! मैं Ask CrimeGraph AI हूँ। आप नीचे दिए किसी भी सामान्य सवाल पर क्लिक कर सकते हैं या सरल हिंदी या अंग्रेज़ी में अपना सवाल पूछ सकते हैं।'
+                : 'Hello! I am Ask CrimeGraph AI. Tap any common question below or ask me anything about online scams in plain English or Hindi.',
+            disclaimer: t.assistantPage.disclaimer,
+          },
+        ];
+      }
+      return prev;
+    });
+  }, [language, t.assistantPage.disclaimer]);
+
+  useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 

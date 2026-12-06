@@ -283,14 +283,31 @@ export async function checkRdapRegistration(apexDomain: string): Promise<{
   signal: 'caution' | 'clean' | 'unavailable';
 }> {
   const nowIso = new Date().toISOString();
+  const headers = {
+    'User-Agent': 'CrimeGraphAI/2.0',
+    Accept: 'application/rdap+json, application/json',
+  };
+  const endpoints = [`https://rdap.org/domain/${encodeURIComponent(apexDomain)}`];
+  if (apexDomain.endsWith('.com')) {
+    endpoints.push(`https://rdap.verisign.com/com/v1/domain/${encodeURIComponent(apexDomain)}`);
+  } else if (apexDomain.endsWith('.in')) {
+    endpoints.push(`https://rdap.nixiregistry.in/rdap/domain/${encodeURIComponent(apexDomain)}`);
+  }
+
   try {
-    const res = await fetchWithTimeout(
-      `https://rdap.org/domain/${encodeURIComponent(apexDomain)}`,
-      undefined,
-      4500
-    );
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    let data: any = null;
+    for (const ep of endpoints) {
+      try {
+        const res = await fetchWithTimeout(ep, { headers }, 6500);
+        if (res.ok) {
+          data = await res.json();
+          break;
+        }
+      } catch {
+        // Try next RDAP endpoint
+      }
+    }
+    if (!data) throw new Error('RDAP unavailable');
     const events: any[] = Array.isArray(data?.events) ? data.events : [];
     const regEvent = events.find((e) => e?.eventAction === 'registration');
     const regDateStr: string | undefined = regEvent?.eventDate;

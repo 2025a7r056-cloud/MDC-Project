@@ -98,7 +98,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
         </button>
 
         {/* Desktop Nav */}
-        <nav className="hidden xl:flex items-center gap-1" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = currentTab === item.id;
@@ -106,7 +106,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleSelect(item.id)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
                   active
                     ? 'bg-[#0F294A] text-white shadow-sm'
                     : item.id === 'india-help'
@@ -189,7 +189,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="xl:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
+            className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -199,7 +199,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
 
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
-        <div className="xl:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 animate-fade-up">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 animate-fade-up">
           {/* Mobile Mode Toggle */}
           <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
             <span className="text-xs font-bold text-slate-600">
