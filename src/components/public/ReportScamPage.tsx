@@ -41,12 +41,26 @@ export const ReportScamPage: React.FC<ReportScamPageProps> = ({ language }) => {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submittedSummary, setSubmittedSummary] = useState<ScamReportPublicSummary | null>(null);
+  const [duplicateNotice, setDuplicateNotice] = useState<string | null>(null);
 
   // Reference status lookup
   const [lookupRef, setLookupRef] = useState('');
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupResult, setLookupResult] = useState<ScamReportPublicSummary | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
+
+  const formatModerationStatus = (status: ScamReportPublicSummary['status']) => {
+    switch (status) {
+      case 'approved_for_awareness':
+        return language === 'hi' ? 'स्वीकृत (समुदाय जागरूकता हेतु)' : 'APPROVED FOR AWARENESS';
+      case 'flagged_duplicate':
+        return language === 'hi' ? 'डुप्लिकेट के रूप में चिह्नित' : 'LINKED AS DUPLICATE';
+      case 'dismissed':
+        return language === 'hi' ? 'समीक्षा के बाद बंद' : 'DISMISSED BY MODERATOR';
+      default:
+        return language === 'hi' ? 'एडमिन समीक्षाधीन' : 'PENDING MODERATOR REVIEW';
+    }
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -88,6 +102,7 @@ export const ReportScamPage: React.FC<ReportScamPageProps> = ({ language }) => {
 
     setSubmitting(true);
     setErrorMsg(null);
+    setDuplicateNotice(null);
 
     try {
       const res = await fetch('/api/reports', {
@@ -108,6 +123,9 @@ export const ReportScamPage: React.FC<ReportScamPageProps> = ({ language }) => {
         setErrorMsg(data?.error || 'Unable to submit report right now.');
       } else {
         setSubmittedSummary(data.report);
+        if (data.isDuplicate) {
+          setDuplicateNotice(data.message);
+        }
         setLookupRef(data.report.referenceNumber);
         setIdentifier('');
         setDescription('');
@@ -168,14 +186,23 @@ export const ReportScamPage: React.FC<ReportScamPageProps> = ({ language }) => {
               <h2 className="text-xl font-bold">{t.reportPage.successTitle}</h2>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-green-200">
+            <div className="p-4 rounded-2xl bg-white border border-green-200 space-y-1">
               <div className="text-xs font-bold uppercase text-slate-500">
                 {t.reportPage.refLabel}
               </div>
-              <div className="text-2xl font-mono font-extrabold text-[#0F294A] mt-1">
+              <div className="text-2xl font-mono font-extrabold text-[#0F294A]">
                 {submittedSummary.referenceNumber}
               </div>
+              <div className="text-xs font-semibold text-teal-800">
+                Status: {formatModerationStatus(submittedSummary.status)}
+              </div>
             </div>
+
+            {duplicateNotice && (
+              <div className="p-3.5 rounded-2xl bg-orange-50 border border-orange-200 text-xs sm:text-sm font-semibold text-orange-950">
+                {duplicateNotice}
+              </div>
+            )}
 
             <p className="text-sm text-green-900">{submittedSummary.privacyNote}</p>
 
@@ -377,14 +404,22 @@ export const ReportScamPage: React.FC<ReportScamPageProps> = ({ language }) => {
         {lookupError && <p className="text-sm text-red-700 font-medium">{lookupError}</p>}
 
         {lookupResult && (
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm space-y-1">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm space-y-1.5">
             <div className="font-bold text-[#0F294A]">
-              {lookupResult.referenceNumber} — {lookupResult.status.replace(/_/g, ' ').toUpperCase()}
+              {lookupResult.referenceNumber} — {formatModerationStatus(lookupResult.status)}
             </div>
             <div className="text-slate-600">
               Incident Date: {lookupResult.incidentDate} • Evidence attached:{' '}
               {lookupResult.hasEvidence ? 'Yes (stored privately)' : 'No'}
             </div>
+            {lookupResult.duplicateOfReference && (
+              <div className="text-xs font-semibold text-orange-800">
+                Linked to earlier report: {lookupResult.duplicateOfReference}
+              </div>
+            )}
+            {lookupResult.moderationNote && (
+              <div className="text-xs text-slate-700">Moderator Note: {lookupResult.moderationNote}</div>
+            )}
             <div className="text-xs text-slate-500">{lookupResult.privacyNote}</div>
           </div>
         )}

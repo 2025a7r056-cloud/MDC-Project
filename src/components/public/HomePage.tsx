@@ -17,23 +17,29 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  PhoneCall,
 } from 'lucide-react';
-import { Language, ScamCheckType } from '@/types/publicSafety';
+import { AppMode, Language, ScamCheckType } from '@/types/publicSafety';
 import { TRANSLATIONS } from '@/lib/i18n';
 import { PublicTab } from './PublicNavbar';
 
 interface HomePageProps {
   language: Language;
+  mode: AppMode;
+  onChangeMode: (mode: AppMode) => void;
   onRunScamCheck: (value: string, type: ScamCheckType) => void;
   onSelectTab: (tab: PublicTab) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
   language,
+  mode,
+  onChangeMode,
   onRunScamCheck,
   onSelectTab,
 }) => {
   const t = TRANSLATIONS[language];
+  const isHi = language === 'hi';
   const [query, setQuery] = useState('');
   const [selectedType, setSelectedType] = useState<ScamCheckType>('auto');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -48,19 +54,22 @@ export const HomePage: React.FC<HomePageProps> = ({
       id: 'phone',
       label: t.hero.quickOptions.phone,
       icon: Phone,
-      sample: '+91 98000 01234',
+      sample: mode === 'demo' ? '+91 98000 01234' : '1930',
     },
     {
       id: 'upi',
       label: t.hero.quickOptions.upi,
       icon: QrCode,
-      sample: 'fasthelp.kyc@okaxis',
+      sample: mode === 'demo' ? 'fasthelp.kyc@okaxis' : 'support.kyc@okaxis',
     },
     {
       id: 'url',
       label: t.hero.quickOptions.url,
       icon: Globe,
-      sample: 'http://verify-kyc-rewards-bonus.xyz/login',
+      sample:
+        mode === 'demo'
+          ? 'http://verify-kyc-rewards-bonus.xyz/login'
+          : 'https://cybercrime.gov.in',
     },
     {
       id: 'email',
@@ -97,11 +106,38 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="space-y-16 pb-10">
-      {/* Transparent Public Demo Notice */}
-      <div className="bg-blue-50 border-b border-blue-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-center gap-2 text-xs text-[#0F294A] text-center">
-          <Sparkles className="w-4 h-4 text-teal-600 shrink-0" />
-          <span>{t.demoBanner}</span>
+      {/* Honest Mode Status Bar (Strict Production vs Demo Separation) */}
+      <div
+        className={`border-b ${
+          mode === 'demo' ? 'bg-orange-50 border-orange-200' : 'bg-blue-50 border-blue-100'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-xs text-[#0F294A] text-center">
+          <div className="flex items-center gap-2">
+            <Sparkles className={`w-4 h-4 shrink-0 ${mode === 'demo' ? 'text-orange-600' : 'text-teal-600'}`} />
+            <span>
+              {mode === 'demo'
+                ? isHi
+                  ? 'डेमो मोड सक्रिय: नमूना धोखाधड़ी उदाहरणों के साथ परीक्षण किया जा रहा है (वास्तविक पुलिस डेटा नहीं)।'
+                  : 'Demonstration Mode Active: Showing simulated sample scam records alongside live URL tools for testing.'
+                : isHi
+                ? 'लाइव प्रोडक्शन मोड सक्रिय: केवल वास्तविक लाइव वेबसाइट थ्रेट स्रोतों (OpenPhish, URLScan, RDAP, DNS) और स्वीकृत रिपोर्ट का उपयोग हो रहा है।'
+                : 'Production Mode Active: Uses only live external threat feeds (OpenPhish, URLScan, RDAP, DNS) & moderated reports — never simulated demo data.'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onChangeMode(mode === 'demo' ? 'production' : 'demo')}
+            className="px-3 py-1 rounded-full bg-white border border-slate-300 hover:border-[#0F294A] text-[11px] font-bold text-[#0F294A] transition shrink-0 cursor-pointer"
+          >
+            {mode === 'demo'
+              ? isHi
+                ? 'लाइव प्रोडक्शन मोड पर लौटें'
+                : 'Switch to Production Mode'
+              : isHi
+              ? 'डेमो उदाहरण आज़माएं'
+              : 'Try Demo Scenarios'}
+          </button>
         </div>
       </div>
 
@@ -228,7 +264,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
             <button
               onClick={() => onSelectTab('learning')}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition shrink-0 cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
               <span>{t.awareness.ctaLearning}</span>
@@ -249,18 +285,28 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Helpful Action Strip */}
-          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
-            <button
-              onClick={() => onSelectTab('report')}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 text-sm font-bold transition"
-            >
-              <Flag className="w-4 h-4" />
-              <span>{t.awareness.ctaReport}</span>
-            </button>
+          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={() => onSelectTab('india-help')}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition cursor-pointer"
+              >
+                <PhoneCall className="w-4 h-4" />
+                <span>{isHi ? 'आपातकालीन सहायता (1930)' : 'India Cyber Help (1930)'}</span>
+              </button>
+
+              <button
+                onClick={() => onSelectTab('report')}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 text-sm font-bold transition cursor-pointer"
+              >
+                <Flag className="w-4 h-4" />
+                <span>{t.awareness.ctaReport}</span>
+              </button>
+            </div>
 
             <button
               onClick={() => onSelectTab('network-simple')}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0F294A] border border-blue-200 text-sm font-bold transition"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0F294A] border border-blue-200 text-sm font-bold transition cursor-pointer"
             >
               <Share2 className="w-4 h-4 text-teal-600" />
               <span>{t.awareness.ctaNetwork}</span>

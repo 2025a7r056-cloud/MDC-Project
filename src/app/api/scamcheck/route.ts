@@ -4,12 +4,25 @@ import {
   PUBLIC_NETWORK_CLUSTERS,
 } from '@/data/scamSafetyData';
 import {
-  countUnverifiedCommunityReports,
+  countCommunityReportsByStatus,
   detectIdentifierType,
   normalizeIdentifier,
   validateIdentifierFormat,
 } from '@/lib/publicSafetyStore';
 import {
+  checkDnsLookup,
+  checkIndianUpiHandle,
+  checkKeyedThreatApis,
+  checkOpenPhish,
+  checkRdapRegistration,
+  checkUrlScanArchive,
+  extractApexDomain,
+  extractHostname,
+  getOfficialIndianResources,
+} from '@/lib/threatIntel';
+import {
+  AppMode,
+  EvidenceSourceItem,
   ResolvedCheckType,
   ScamCheckCategory,
   ScamCheckResponse,
@@ -24,58 +37,45 @@ function analyzeHeuristics(normalized: string, type: ResolvedCheckType) {
   if (type === 'url') {
     const lower = normalized.toLowerCase();
     if (lower.startsWith('http://')) {
-      indicatorsEn.push('Uses unencrypted HTTP instead of secure HTTPS.');
+      indicatorsEn.push('Uses unencrypted HTTP instead of HTTPS (browsers warn on password/payment pages).');
       indicatorsHi.push('यह लिंक सुरक्षित HTTPS के बजाय असुरक्षित HTTP का उपयोग करता है।');
       riskSignal = 'caution';
     }
     if (/(\.xyz|\.top|\.click|\.buzz|\.tk|\.ml|\.ga|\.cf)(\/|$)/i.test(lower)) {
-      indicatorsEn.push('Uses a low-cost top-level domain (.xyz / .top / .click etc.) commonly seen in temporary scam links.');
-      indicatorsHi.push('इसमें .xyz / .top / .click जैसा डोमेन अंत है जो अक्सर अस्थायी धोखाधड़ी लिंक में देखा जाता है।');
-      riskSignal = 'warning';
+      indicatorsEn.push('Uses a low-cost TLD (.xyz / .top / .click etc.) commonly seen in temporary scam links.');
+      indicatorsHi.push('इसमें .xyz / .top / .click जैसा डोमेन अंत है जो अस्थायी धोखाधड़ी लिंक में आम है।');
+      riskSignal = 'caution';
     }
     if (/(bit\.ly|tinyurl\.com|t\.co|rb\.gy|shorturl)/i.test(lower)) {
-      indicatorsEn.push('Shortened link hides the real destination website address.');
+      indicatorsEn.push('Shortened link hides the true destination website domain.');
       indicatorsHi.push('शॉर्ट लिंक असली वेबसाइट के पते को छुपाता है।');
       riskSignal = 'caution';
     }
-    if (/(kyc|verify|reward|bonus|refund|urgent|suspended|lottery|update-bank)/i.test(lower)) {
-      indicatorsEn.push('Contains high-pressure or bait words ("kyc", "verify", "reward", "refund").');
+    if (/(kyc|verify|reward|bonus|refund|urgent|suspended|lottery|update-bank|epfo|aadhaar-update)/i.test(lower)) {
+      indicatorsEn.push('URL contains lure/urgency terms ("kyc", "verify", "reward", "refund", "aadhaar-update").');
       indicatorsHi.push('वेब पते में "kyc", "verify", "reward", या "refund" जैसे लालच/जल्दबाज़ी वाले शब्द हैं।');
-      riskSignal = riskSignal === 'warning' ? 'warning' : 'caution';
+      riskSignal = 'caution';
     }
     if (/^\d{1,3}(\.\d{1,3}){3}/.test(lower.replace(/^https?:\/\//, ''))) {
-      indicatorsEn.push('Points directly to a raw numeric IP address rather than a verified organization domain.');
+      indicatorsEn.push('Points directly to a numeric IP address rather than a verified organization domain.');
       indicatorsHi.push('यह आधिकारिक वेबसाइट नाम के बजाय सीधे IP नंबर पर ले जाता है।');
       riskSignal = 'warning';
     }
   } else if (type === 'upi') {
-    if (/(kyc|help|support|care|refund|prize|cashback|reward|verify|customercare)/i.test(normalized)) {
-      indicatorsEn.push('UPI ID uses support/KYC/refund keywords often mimicked in fake collect-request scams.');
-      indicatorsHi.push('UPI आईडी में "support / kyc / refund" जैसे शब्द हैं जिनका उपयोग नकली पेमेंट अनुरोध में किया जाता है।');
+    if (/(kyc|help|support|care|refund|prize|cashback|reward|verify|customercare|helpline)/i.test(normalized)) {
+      indicatorsEn.push('UPI handle contains impersonation-prone support/KYC/refund keywords.');
+      indicatorsHi.push('UPI आईडी में "support / kyc / refund" जैसे शब्द हैं जिनका उपयोग नकली पेमेंट अनुरोध में होता है।');
       riskSignal = 'caution';
     }
   } else if (type === 'email') {
     if (/(urgent|winner|lottery|bonus|verify-account|kyc|claim-prize)/i.test(normalized)) {
-      indicatorsEn.push('Sender address uses urgency or prize keywords uncommon for verified organizations.');
+      indicatorsEn.push('Sender address contains urgency or prize keywords uncommon for genuine institutions.');
       indicatorsHi.push('ईमेल पते में "urgent", "winner" या "bonus" जैसे संदिग्ध शब्द हैं।');
       riskSignal = 'caution';
     }
     if (/(mailinator|tempmail|guerrillamail|yopmail|10minutemail)/i.test(normalized)) {
       indicatorsEn.push('Uses a temporary/disposable email provider.');
       indicatorsHi.push('यह एक अस्थायी (Disposable) ईमेल सेवा का पता है।');
-      riskSignal = 'caution';
-    }
-  } else if (type === 'phone') {
-    // Check repetitive test/spoof-looking pattern (excluding 1930/official shortcodes)
-    if (normalized !== '1930' && normalized !== '112' && /(\d)\1{5,}/.test(normalized)) {
-      indicatorsEn.push('Unusual repeated digits detected in number format.');
-      indicatorsHi.push('फ़ोन नंबर में असामान्य रूप से बार-बार दोहराए गए अंक हैं।');
-      riskSignal = 'caution';
-    }
-  } else if (type === 'crypto') {
-    if (/0{6,}|dead$/i.test(normalized)) {
-      indicatorsEn.push('Vanity or demonstration-style wallet address pattern.');
-      indicatorsHi.push('यह वैनिटी या डेमो-शैली का क्रिप्टो वॉलेट पता प्रतीत होता है।');
       riskSignal = 'caution';
     }
   }
@@ -85,44 +85,43 @@ function analyzeHeuristics(normalized: string, type: ResolvedCheckType) {
 
 function buildRecommendations(category: ScamCheckCategory, type: ResolvedCheckType): { en: string[]; hi: string[] } {
   const baseEn = [
-    'Never share your OTP, ATM PIN, CVV, or net-banking password with anyone.',
-    'You NEVER need to enter your UPI PIN or scan a QR code to receive money.',
+    'Never share your OTP, ATM PIN, CVV, Aadhaar/PAN photo, or UPI PIN with anyone.',
+    'Golden UPI Rule: You NEVER need to enter your UPI PIN or scan a QR code to receive money.',
   ];
   const baseHi = [
-    'अपना OTP, ATM PIN, CVV या नेट-बैंकिंग पासवर्ड कभी किसी के साथ साझा न करें।',
-    'पैसे प्राप्त करने के लिए आपको कभी भी UPI PIN डालने या QR कोड स्कैन करने की ज़रूरत नहीं होती।',
+    'अपना OTP, ATM PIN, CVV, या UPI PIN कभी किसी के साथ साझा न करें।',
+    'सुनहरा UPI नियम: पैसे प्राप्त करने के लिए आपको कभी भी UPI PIN डालने या QR कोड स्कैन करने की ज़रूरत नहीं होती।',
   ];
 
   if (type === 'url') {
-    baseEn.push('Open your bank, courier, or government website directly by typing the official web address instead of clicking sent links.');
-    baseHi.push('भेजे गए लिंक पर क्लिक करने के बजाय हमेशा खुद ब्राउज़र में आधिकारिक वेबसाइट टाइप करके खोलें।');
+    baseEn.push('Avoid clicking links from unknown SMS/WhatsApp messages. Type the official bank or government URL yourself.');
+    baseHi.push('अनजान SMS/WhatsApp लिंक पर क्लिक करने के बजाय हमेशा खुद ब्राउज़र में आधिकारिक वेबसाइट टाइप करें।');
   } else if (type === 'phone') {
-    baseEn.push('If a caller claims to be from your bank, police, or courier, hang up and call the official number printed on your card or official site.');
-    baseHi.push('यदि कॉलर बैंक, पुलिस या कूरियर होने का दावा करे, तो कॉल काटें और कार्ड या आधिकारिक वेबसाइट के नंबर पर खुद कॉल करें।');
+    baseEn.push('Use the official I4C "Check Suspect" page on cybercrime.gov.in or report fraud calls via DoT Sanchar Saathi Chakshu.');
+    baseHi.push('संदिग्ध नंबर की आधिकारिक जांच के लिए cybercrime.gov.in पर "Check Suspect" और शिकायत के लिए चक्षु पोर्टल का उपयोग करें।');
   } else if (type === 'upi') {
-    baseEn.push('Read the recipient name and "Pay vs Receive" wording carefully before approving any UPI prompt.');
-    baseHi.push('किसी भी UPI अनुरोध को स्वीकार करने से पहले प्राप्तकर्ता का नाम और राशि ध्यान से पढ़ें।');
+    baseEn.push('Verify the registered banking name shown on your UPI app screen and ensure it says "Pay" vs "Receive" before confirming.');
+    baseHi.push('UPI ऐप पर पैसे भेजने से पहले स्क्रीन पर दिखने वाला बैंकिंग नाम और राशि ध्यान से जांचें।');
   } else if (type === 'email') {
-    baseEn.push('Verify job offers or prize notices on the company’s real website before paying any fee or sharing ID documents.');
-    baseHi.push('कोई भी फीस देने या दस्तावेज़ भेजने से पहले कंपनी की असली वेबसाइट पर जाकर जांच करें।');
-  } else if (type === 'crypto') {
-    baseEn.push('Be very cautious of anyone promising guaranteed profits or asking for crypto deposits to "unlock" withdrawals.');
-    baseHi.push('गारंटीड मुनाफे का वादा करने वाले या निकासी के नाम पर क्रिप्टो जमा मांगने वाले लोगों से सावधान रहें।');
+    baseEn.push('Check the sender’s exact domain carefully and never pay "registration fees" for job offers or lottery prizes.');
+    baseHi.push('ईमेल भेजने वाले का मुख्य डोमेन ध्यान से देखें और नौकरी या इनाम के नाम पर कोई फीस न दें।');
   }
 
-  if (category === 'known_warning' || category === 'caution') {
-    baseEn.push('If you have already sent money or shared details, contact your bank through its official helpline immediately and dial 1930 / report at cybercrime.gov.in.');
-    baseHi.push('यदि आप पहले ही पैसे भेज चुके हैं या जानकारी दे चुके हैं, तो तुरंत बैंक की आधिकारिक हेल्पलाइन और 1930 पर कॉल करें या cybercrime.gov.in पर रिपोर्ट करें।');
+  if (category === 'known_warning' || category === 'caution' || category === 'unable_to_verify') {
+    baseEn.push('If money has already been lost, call 1930 immediately (India Cyber Financial Fraud Helpline), inform your bank, and file a report at cybercrime.gov.in.');
+    baseHi.push('यदि पैसे पहले ही कट चुके हैं, तो तुरंत 1930 पर कॉल करें, अपने बैंक को सूचित करें और cybercrime.gov.in पर शिकायत दर्ज करें।');
   }
 
   return { en: baseEn, hi: baseHi };
 }
 
 export async function POST(req: NextRequest) {
+  const nowIso = new Date().toISOString();
   try {
     const body = await req.json();
     const rawValue = typeof body?.value === 'string' ? body.value.trim() : '';
     const requestedType = (body?.type as ScamCheckType) || 'auto';
+    const mode: AppMode = body?.mode === 'demo' ? 'demo' : 'production';
 
     if (!rawValue) {
       return NextResponse.json(
@@ -137,6 +136,7 @@ export async function POST(req: NextRequest) {
     if (!detectedType) {
       const unableRes: ScamCheckResponse = {
         ok: true,
+        mode,
         checkedValue: rawValue,
         normalizedValue: rawValue,
         detectedType: 'phone',
@@ -144,41 +144,41 @@ export async function POST(req: NextRequest) {
         categoryTitle: 'Unable to Verify',
         categoryTitleHi: 'सत्यापित करने में असमर्थ',
         confidenceNote:
-          'We could not clearly recognize this as a standard phone number, UPI ID, website link, email, or crypto wallet.',
+          'This input did not match a recognizable phone number, UPI ID, website URL, email address, or crypto wallet format.',
         confidenceNoteHi:
-          'हम इसे सामान्य फ़ोन नंबर, UPI आईडी, वेबसाइट लिंक, ईमेल या क्रिप्टो वॉलेट के रूप में स्पष्ट रूप से पहचान नहीं सके।',
-        demoMode: true,
-        dataSourceLabel: 'Format validation only',
-        dataSourceLabelHi: 'केवल प्रारूप जांच',
+          'यह जानकारी किसी मान्य फ़ोन नंबर, UPI आईडी, वेबसाइट लिंक, ईमेल या क्रिप्टो वॉलेट प्रारूप से मेल नहीं खाती।',
+        demoMode: mode === 'demo',
+        dataSourceLabel: mode === 'demo' ? 'Demo Mode — Format Check' : 'Production Mode — Format Check',
+        dataSourceLabelHi: mode === 'demo' ? 'डेमो मोड — प्रारूप जांच' : 'प्रोडक्शन मोड — प्रारूप जांच',
+        sourcesChecked: [
+          {
+            sourceName: 'Identifier Format Validator',
+            sourceCategory: 'format_rule',
+            checkedAt: nowIso,
+            status: 'unavailable',
+            detailEn: 'Input format could not be classified automatically. Select the exact type above and verify spelling.',
+            detailHi: 'प्रारूप स्वतः पहचाना नहीं जा सका। कृपया ऊपर से सही श्रेणी चुनें।',
+          },
+        ],
+        officialResources: getOfficialIndianResources('phone'),
         analysis: {
-          whatWasChecked: `Input "${rawValue}" (type could not be auto-detected cleanly).`,
-          whatWasCheckedHi: `दर्ज जानकारी "${rawValue}" (प्रकार स्वतः पहचाना नहीं जा सका)।`,
-          whatWasFound: 'No exact check could run because the identifier format did not match a supported category.',
-          whatWasFoundHi: 'प्रारूप किसी समर्थित श्रेणी से मेल नहीं खाने के कारण पूरी जांच नहीं हो सकी।',
-          verifiedComplaintsStatus: 'No verified database lookup completed for unrecognized format.',
-          verifiedComplaintsStatusHi: 'अस्पष्ट प्रारूप के कारण कोई सत्यापित शिकायत जांच नहीं हुई।',
-          unverifiedCommunityReportsCount: 0,
+          whatWasChecked: `Input "${rawValue}" (unrecognized format).`,
+          whatWasCheckedHi: `दर्ज जानकारी "${rawValue}" (अस्पष्ट प्रारूप)।`,
+          whatWasFound: 'No verification could run because the text did not match a valid phone, UPI, URL, email, or wallet.',
+          whatWasFoundHi: 'मान्य प्रारूप न होने के कारण जांच पूरी नहीं हो सकी।',
+          verifiedComplaintsStatus: 'No official database lookup performed.',
+          verifiedComplaintsStatusHi: 'कोई आधिकारिक डेटाबेस जांच नहीं हुई।',
+          approvedCommunityReportsCount: 0,
+          pendingCommunityReportsCount: 0,
           suspiciousIndicators: [],
           suspiciousIndicatorsHi: [],
-          unavailableInformation: [
-            'Please choose the category manually (Phone, UPI ID, Website, Email, or Crypto Wallet) and check the spelling.',
-            'External telecom, banking, and live threat APIs are not connected in this environment.',
-          ],
-          unavailableInformationHi: [
-            'कृपया ऊपर से श्रेणी स्वयं चुनें (फ़ोन, UPI आईडी, वेबसाइट, ईमेल या क्रिप्टो) और स्पेलिंग जांचें।',
-            'इस वातावरण में बाहरी टेलीकॉम, बैंक या लाइव थ्रेट API जुड़े नहीं हैं।',
-          ],
+          unavailableInformation: ['Please select Phone, UPI ID, Website, Email, or Crypto Wallet manually and check spelling.'],
+          unavailableInformationHi: ['कृपया ऊपर से सही श्रेणी चुनें और स्पेलिंग जांचें।'],
         },
-        recommendations: [
-          'Double-check the spelling or select the exact category above and try again.',
-          'Do not trust or send money to an unknown contact until you verify through official sources.',
-        ],
-        recommendationsHi: [
-          'कृपया स्पेलिंग जांचें या ऊपर से सही श्रेणी चुनकर फिर से प्रयास करें।',
-          'आधिकारिक माध्यम से पुष्टि होने तक किसी अनजान संपर्क पर भरोसा न करें और पैसे न भेजें।',
-        ],
+        recommendations: buildRecommendations('unable_to_verify', 'phone').en,
+        recommendationsHi: buildRecommendations('unable_to_verify', 'phone').hi,
         relatedNetwork: null,
-        checkedAt: new Date().toISOString(),
+        checkedAt: nowIso,
       };
       return NextResponse.json(unableRes);
     }
@@ -189,104 +189,298 @@ export async function POST(req: NextRequest) {
     }
 
     const normalized = normalizeIdentifier(rawValue, detectedType);
-    const hasExternalFeed = Boolean(process.env.SAFE_BROWSING_API_KEY || process.env.VIRUSTOTAL_API_KEY);
+    const sourcesChecked: EvidenceSourceItem[] = [];
+    const suspiciousIndicators: string[] = [];
+    const suspiciousIndicatorsHi: string[] = [];
 
-    // 1. Check curated Demo Safety Registry
-    const demoMatch = DEMO_SCAM_REGISTRY.find((entry) => {
-      const normEntry = normalizeIdentifier(entry.identifier, entry.type);
-      if (entry.type !== detectedType) return false;
-      if (normEntry === normalized) return true;
-      if (detectedType === 'phone' && normEntry.replace(/^\+91/, '') === normalized.replace(/^\+91/, '')) return true;
-      return false;
+    // 1. Check Official Indian Verified Helplines (Real factual public constants)
+    const isOfficialIndiaHelpline =
+      (detectedType === 'phone' && (normalized === '1930' || normalized === '112')) ||
+      (detectedType === 'url' && normalized.includes('cybercrime.gov.in')) ||
+      (detectedType === 'url' && normalized.includes('sancharsaathi.gov.in'));
+
+    if (isOfficialIndiaHelpline) {
+      sourcesChecked.push({
+        sourceName: 'Official Government of India Public Helpline Directory',
+        sourceCategory: 'live_api',
+        checkedAt: nowIso,
+        status: 'clean',
+        detailEn: `Matches an official Indian citizen cyber safety helpline/portal (${normalized}). Beware: callers can still spoof numbers, so never share OTPs.`,
+        detailHi: `यह भारत सरकार की आधिकारिक साइबर सुरक्षा हेल्पलाइन/पोर्टल (${normalized}) से मेल खाता है। फिर भी कभी किसी को OTP न बताएं।`,
+        sourceUrl: 'https://cybercrime.gov.in/',
+      });
+    }
+
+    // 2. Demo Mode ONLY: Check synthetic demonstration registry
+    const demoMatch =
+      mode === 'demo'
+        ? DEMO_SCAM_REGISTRY.find((entry) => {
+            const normEntry = normalizeIdentifier(entry.identifier, entry.type);
+            if (entry.type !== detectedType) return false;
+            if (normEntry === normalized) return true;
+            if (detectedType === 'phone' && normEntry.replace(/^\+91/, '') === normalized.replace(/^\+91/, '')) return true;
+            return false;
+          })
+        : undefined;
+
+    if (mode === 'demo' && demoMatch) {
+      sourcesChecked.push({
+        sourceName: 'CrimeGraph Simulated Demonstration Dataset [DEMO ONLY]',
+        sourceCategory: 'demo_data',
+        checkedAt: nowIso,
+        recordDate: '2026-10-15',
+        status: demoMatch.category === 'known_warning' ? 'matched' : demoMatch.category === 'caution' ? 'caution' : 'clean',
+        detailEn: `[DEMO DATA] ${demoMatch.summaryEn}`,
+        detailHi: `[डेमो डेटा] ${demoMatch.summaryHi}`,
+      });
+      suspiciousIndicators.push(...demoMatch.indicatorsEn.map((i) => `[Demo] ${i}`));
+      suspiciousIndicatorsHi.push(...demoMatch.indicatorsHi.map((i) => `[डेमो] ${i}`));
+    }
+
+    // 3. Local Moderated Citizen Reports (Strict separation: ONLY Admin-approved reports affect risk in Production)
+    const reportStats = countCommunityReportsByStatus(normalized);
+    sourcesChecked.push({
+      sourceName: 'CrimeGraph Moderated Citizen Reports Repository',
+      sourceCategory: 'community_moderated',
+      checkedAt: nowIso,
+      recordDate: reportStats.latestApprovedDate,
+      status: reportStats.approvedCount >= 2 ? 'matched' : reportStats.approvedCount === 1 ? 'caution' : 'clean',
+      detailEn:
+        reportStats.approvedCount > 0
+          ? `${reportStats.approvedCount} administrator-moderated citizen report(s) found (plus ${reportStats.pendingCount} pending review). Citizen reports are advisory and not legal proof.`
+          : `0 moderator-approved citizen reports found (${reportStats.pendingCount} unverified pending review).`,
+      detailHi:
+        reportStats.approvedCount > 0
+          ? `${reportStats.approvedCount} एडमिन-समीक्षित नागरिक रिपोर्ट मिलीं (${reportStats.pendingCount} समीक्षाधीन)।`
+          : `कोई स्वीकृत नागरिक रिपोर्ट नहीं मिली (${reportStats.pendingCount} अभी समीक्षाधीन हैं)।`,
     });
 
-    // 2. Check persisted unverified citizen reports count (never exposes reporter PII)
-    const communityReportsCount = countUnverifiedCommunityReports(normalized);
+    if (reportStats.approvedCount > 0) {
+      suspiciousIndicators.push(
+        `${reportStats.approvedCount} moderator-approved citizen scam report(s) reference this identifier.`
+      );
+      suspiciousIndicatorsHi.push(
+        `एडमिन द्वारा समीक्षित ${reportStats.approvedCount} नागरिक रिपोर्ट इस जानकारी से जुड़ी हैं।`
+      );
+    }
 
-    // 3. Structural & text-pattern heuristics
+    // 4. Heuristics
     const heuristics = analyzeHeuristics(normalized, detectedType);
+    suspiciousIndicators.push(...heuristics.indicatorsEn);
+    suspiciousIndicatorsHi.push(...heuristics.indicatorsHi);
 
-    // Combine honestly without inventing results
-    let category: ScamCheckCategory = 'no_known_reports';
-    let categoryTitle = 'No Known Reports Found';
-    let categoryTitleHi = 'कोई ज्ञात रिपोर्ट नहीं मिली';
+    // 5. Real External Threat Intelligence (Live for URL & Email domains)
+    let liveThreatMatched = false;
+    let liveCautionTriggered = false;
+    let liveCleanConfirmed = false;
+
+    if (detectedType === 'url') {
+      const fullUrl = /^https?:\/\//i.test(rawValue) ? rawValue : `https://${rawValue}`;
+      const hostname = extractHostname(rawValue);
+      const apexDomain = extractApexDomain(hostname);
+
+      const [openPhishRes, urlScanRes, rdapRes, dnsRes, keyedRes] = await Promise.all([
+        checkOpenPhish(fullUrl, hostname),
+        checkUrlScanArchive(hostname),
+        checkRdapRegistration(apexDomain),
+        checkDnsLookup(hostname, 'A'),
+        checkKeyedThreatApis(fullUrl),
+      ]);
+
+      sourcesChecked.push(openPhishRes.item, urlScanRes.item, rdapRes.item, dnsRes.item, ...keyedRes.items);
+
+      if (openPhishRes.matched || urlScanRes.signal === 'matched' || keyedRes.matched) {
+        liveThreatMatched = true;
+        if (openPhishRes.matched) {
+          suspiciousIndicators.push(openPhishRes.item.detailEn);
+          suspiciousIndicatorsHi.push(openPhishRes.item.detailHi);
+        }
+        if (urlScanRes.signal === 'matched') {
+          suspiciousIndicators.push(urlScanRes.item.detailEn);
+          suspiciousIndicatorsHi.push(urlScanRes.item.detailHi);
+        }
+        for (const ki of keyedRes.items) {
+          if (ki.status === 'matched') {
+            suspiciousIndicators.push(ki.detailEn);
+            suspiciousIndicatorsHi.push(ki.detailHi);
+          }
+        }
+      }
+
+      if (urlScanRes.signal === 'caution' || rdapRes.signal === 'caution' || dnsRes.exists === false) {
+        liveCautionTriggered = true;
+        if (rdapRes.signal === 'caution') {
+          suspiciousIndicators.push(rdapRes.item.detailEn);
+          suspiciousIndicatorsHi.push(rdapRes.item.detailHi);
+        }
+        if (urlScanRes.signal === 'caution') {
+          suspiciousIndicators.push(urlScanRes.item.detailEn);
+          suspiciousIndicatorsHi.push(urlScanRes.item.detailHi);
+        }
+        if (dnsRes.exists === false) {
+          suspiciousIndicators.push(dnsRes.item.detailEn);
+          suspiciousIndicatorsHi.push(dnsRes.item.detailHi);
+        }
+      }
+
+      if (
+        !openPhishRes.matched &&
+        !keyedRes.matched &&
+        urlScanRes.signal === 'clean' &&
+        rdapRes.signal === 'clean' &&
+        dnsRes.exists === true
+      ) {
+        liveCleanConfirmed = true;
+      }
+    } else if (detectedType === 'email') {
+      const domain = normalized.split('@')[1] || '';
+      const apex = extractApexDomain(domain);
+      const [mxRes, rdapRes, urlScanRes] = await Promise.all([
+        checkDnsLookup(domain, 'MX'),
+        checkRdapRegistration(apex),
+        checkUrlScanArchive(domain),
+      ]);
+      sourcesChecked.push(mxRes.item, rdapRes.item, urlScanRes.item);
+
+      if (urlScanRes.signal === 'matched') {
+        liveThreatMatched = true;
+        suspiciousIndicators.push(urlScanRes.item.detailEn);
+        suspiciousIndicatorsHi.push(urlScanRes.item.detailHi);
+      }
+      if (mxRes.exists === false || rdapRes.signal === 'caution') {
+        liveCautionTriggered = true;
+        if (mxRes.exists === false) {
+          suspiciousIndicators.push(mxRes.item.detailEn);
+          suspiciousIndicatorsHi.push(mxRes.item.detailHi);
+        }
+        if (rdapRes.signal === 'caution') {
+          suspiciousIndicators.push(rdapRes.item.detailEn);
+          suspiciousIndicatorsHi.push(rdapRes.item.detailHi);
+        }
+      }
+    } else if (detectedType === 'upi') {
+      const upiCheck = checkIndianUpiHandle(normalized);
+      sourcesChecked.push(upiCheck.item);
+      if (!upiCheck.knownPsp) {
+        liveCautionTriggered = true;
+        suspiciousIndicators.push(upiCheck.item.detailEn);
+        suspiciousIndicatorsHi.push(upiCheck.item.detailHi);
+      }
+      sourcesChecked.push({
+        sourceName: 'I4C Check Suspect & NPCI Real-Time UPI Directory',
+        sourceCategory: 'unavailable',
+        checkedAt: nowIso,
+        status: 'unavailable',
+        detailEn:
+          'No open public API is offered by NPCI or I4C for automated UPI checks. Use cybercrime.gov.in Check Suspect manually or confirm recipient name inside your UPI app.',
+        detailHi:
+          'NPCI या I4C द्वारा स्वचालित सार्वजनिक UPI जांच API उपलब्ध नहीं है। कृपया अपने UPI ऐप में नाम जांचें या cybercrime.gov.in पर मैन्युअल जांच करें।',
+        sourceUrl: 'https://cybercrime.gov.in/',
+      });
+    } else if (detectedType === 'phone') {
+      sourcesChecked.push({
+        sourceName: 'I4C Suspect Repository & DoT Sanchar Saathi Chakshu',
+        sourceCategory: 'unavailable',
+        checkedAt: nowIso,
+        status: 'unavailable',
+        detailEn:
+          'Restricted to regulated banks/telecom portals and manual web captcha lookup (cybercrime.gov.in). Real-time live telecom fraud status is unavailable here.',
+        detailHi:
+          'यह आधिकारिक डेटाबेस केवल बैंकों और मैन्युअल वेब जांच (cybercrime.gov.in) के लिए उपलब्ध है; लाइव टेलीकॉम API जुड़ा नहीं है।',
+        sourceUrl: 'https://cybercrime.gov.in/',
+      });
+    } else if (detectedType === 'crypto') {
+      sourcesChecked.push({
+        sourceName: 'Blockchain Sanctions / Analytics Feeds',
+        sourceCategory: 'unavailable',
+        checkedAt: nowIso,
+        status: 'unavailable',
+        detailEn: 'External blockchain intelligence APIs are not configured in this deployment.',
+        detailHi: 'इस संस्करण में बाहरी ब्लॉकचेन इंटेलिजेंस API जुड़े नहीं हैं।',
+      });
+    }
+
+    // 6. Determine Result Category strictly & honestly without fabricating matches
+    let category: ScamCheckCategory = 'unable_to_verify';
+    let categoryTitle = 'Unable to Verify';
+    let categoryTitleHi = 'सत्यापित करने में असमर्थ';
     let confidenceNote =
-      'Not found in our local demo records or community reports — still verify carefully before sending money or personal details.';
+      'No verified real-time source or moderated report confirms whether this identifier is safe or risky. Stay cautious and verify independently.';
     let confidenceNoteHi =
-      'हमारे डेमो रिकॉर्ड या नागरिक रिपोर्ट में नहीं मिला — फिर भी पैसे या निजी जानकारी भेजने से पहले सावधानी से पुष्टि करें।';
+      'इस जानकारी के सुरक्षित या संदिग्ध होने की पुष्टि करने वाला कोई लाइव आधिकारिक डेटाबेस उपलब्ध नहीं है। सावधानी बरतें।';
 
-    if (demoMatch?.category === 'known_warning' || communityReportsCount >= 2 || heuristics.riskSignal === 'warning') {
+    if (
+      liveThreatMatched ||
+      reportStats.approvedCount >= 2 ||
+      heuristics.riskSignal === 'warning' ||
+      demoMatch?.category === 'known_warning'
+    ) {
       category = 'known_warning';
       categoryTitle = 'Known Warning Signs Found';
       categoryTitleHi = 'चेतावनी संकेत मिले हैं';
       confidenceNote =
-        'Warning indicators or sample/community reports match this identifier. Pause and verify carefully before trusting.';
+        mode === 'demo' && demoMatch
+          ? '[DEMO DATA] Sample warning indicators matched in Demonstration Mode. Do not treat demo test records as real-world accusations.'
+          : 'Warning signs were detected by live threat feeds, moderated citizen reports, or high-risk URL structure. Pause before trusting.';
       confidenceNoteHi =
-        'इस जानकारी में चेतावनी संकेत या नमूना/सामुदायिक रिपोर्ट मिली हैं। भरोसा करने से पहले रुकें और जांचें।';
-    } else if (demoMatch?.category === 'caution' || communityReportsCount === 1 || heuristics.riskSignal === 'caution') {
+        mode === 'demo' && demoMatch
+          ? '[डेमो डेटा] डेमो मोड में नमूना चेतावनी संकेत मिले हैं।'
+          : 'लाइव सुरक्षा फ़ीड, समीक्षित नागरिक रिपोर्ट या संदिग्ध लिंक संकेतों में चेतावनी मिली है। भरोसा करने से पहले रुकें।';
+    } else if (
+      liveCautionTriggered ||
+      reportStats.approvedCount === 1 ||
+      heuristics.riskSignal === 'caution' ||
+      demoMatch?.category === 'caution'
+    ) {
       category = 'caution';
       categoryTitle = 'Caution – Further Verification Recommended';
       categoryTitleHi = 'सावधानी — अतिरिक्त जांच की सलाह';
       confidenceNote =
-        'Some caution indicators or an unverified report were noticed. Do not share OTPs, PINs, or advance payments without confirming independently.';
+        'Caution signals (such as newly registered/unknown domain, suspicious support keywords, or a moderated citizen report) were observed. Verify through official sources first.';
       confidenceNoteHi =
-        'कुछ सावधानी के संकेत या एक असत्यापित रिपोर्ट मिली है। स्वतंत्र पुष्टि के बिना OTP, PIN या अग्रिम भुगतान न करें।';
+        'सावधानी के संकेत (जैसे नया/अनजान डोमेन, संदिग्ध शब्द या समीक्षित रिपोर्ट) मिले हैं। पहले आधिकारिक माध्यम से पुष्टि करें।';
+    } else if (isOfficialIndiaHelpline || liveCleanConfirmed || (mode === 'demo' && demoMatch?.category === 'no_known_reports')) {
+      category = 'no_known_reports';
+      categoryTitle = 'No Known Reports Found';
+      categoryTitleHi = 'कोई ज्ञात रिपोर्ट नहीं मिली';
+      confidenceNote = isOfficialIndiaHelpline
+        ? 'Verified official Government of India cyber safety helpline / portal.'
+        : 'Checked configured live URL/domain sources with no malicious flags found. Always verify the exact spelling and never share OTPs.';
+      confidenceNoteHi = isOfficialIndiaHelpline
+        ? 'यह भारत सरकार की आधिकारिक साइबर सुरक्षा हेल्पलाइन / पोर्टल है।'
+        : 'जांचे गए लाइव स्रोतों में कोई खतरा नहीं दिखा। फिर भी स्पेलिंग जांचें और कभी OTP साझा न करें।';
     }
 
-    const suspiciousIndicators = [
-      ...(demoMatch?.indicatorsEn || []),
-      ...heuristics.indicatorsEn,
-      ...(communityReportsCount > 0
-        ? [`${communityReportsCount} unverified citizen report(s) submitted locally referencing this identifier.`]
-        : []),
-    ];
+    const unavailableSources = sourcesChecked.filter((s) => s.status === 'unavailable');
+    const unavailableInfoEn = unavailableSources.map((s) => `${s.sourceName}: ${s.detailEn}`);
+    const unavailableInfoHi = unavailableSources.map((s) => `${s.sourceName}: ${s.detailHi}`);
 
-    const suspiciousIndicatorsHi = [
-      ...(demoMatch?.indicatorsHi || []),
-      ...heuristics.indicatorsHi,
-      ...(communityReportsCount > 0
-        ? [`इस जानकारी से जुड़ी ${communityReportsCount} असत्यापित नागरिक रिपोर्ट स्थानीय रूप से दर्ज की गई हैं।`]
-        : []),
-    ];
+    if (unavailableInfoEn.length === 0) {
+      unavailableInfoEn.push('Private bank account holder identity records are never accessible to public tools.');
+      unavailableInfoHi.push('खाताधारक की निजी पहचान जानकारी सार्वजनिक टूल के लिए उपलब्ध नहीं होती।');
+    }
 
-    const whatWasFoundEn = demoMatch
-      ? demoMatch.summaryEn
-      : communityReportsCount > 0
-      ? `Found ${communityReportsCount} unverified citizen submission(s) in local storage along with format pattern checks.`
-      : heuristics.indicatorsEn.length > 0
-      ? 'No matching entry in the demo scam database, but format/wording analysis noticed caution indicators.'
-      : 'No warning entries were found in the demo dataset or local citizen reports.';
-
-    const whatWasFoundHi = demoMatch
-      ? demoMatch.summaryHi
-      : communityReportsCount > 0
-      ? `स्थानीय संग्रहण में ${communityReportsCount} असत्यापित नागरिक रिपोर्ट और पैटर्न संकेत मिले हैं।`
-      : heuristics.indicatorsHi.length > 0
-      ? 'डेमो डेटाबेस में सीधा मिलान नहीं मिला, लेकिन लिंक/शब्दों के पैटर्न में सावधानी के संकेत दिखे हैं।'
-      : 'डेमो डेटासेट या स्थानीय नागरिक रिपोर्ट में कोई चेतावनी प्रविष्टि नहीं मिली।';
-
-    const unavailableInfoEn = [
-      !hasExternalFeed
-        ? 'Live external threat feeds (telecom carrier databases, NPCI/bank UPI verification, and Google Safe Browsing) are not connected in this demo deployment.'
-        : 'Real-time private bank account holder ownership records are restricted to official banking/police channels.',
-      'This tool cannot look up private personal identity details of an ordinary phone or UPI holder.',
-    ];
-
-    const unavailableInfoHi = [
-      !hasExternalFeed
-        ? 'इस डेमो संस्करण में लाइव बाहरी टेलीकॉम, बैंक/UPI सत्यापन या सेफ ब्राउज़िंग API जुड़े नहीं हैं।'
-        : 'बैंक खाताधारक की निजी पहचान जानकारी केवल आधिकारिक बैंक/पुलिस के पास होती है।',
-      'यह टूल किसी भी व्यक्ति की निजी व्यक्तिगत पहचान प्रकट नहीं करता।',
-    ];
-
-    const relatedNetwork = demoMatch?.clusterId
-      ? PUBLIC_NETWORK_CLUSTERS.find((c) => c.id === demoMatch.clusterId) || null
-      : null;
+    const activeLiveCount = sourcesChecked.filter((s) => s.sourceCategory === 'live_api').length;
+    const dataSourceLabel =
+      mode === 'demo'
+        ? `DEMO MODE (Sample Registry + ${activeLiveCount} Live Checks)`
+        : `Production Mode (${activeLiveCount} Live External Check(s) + Moderated Reports)`;
+    const dataSourceLabelHi =
+      mode === 'demo'
+        ? `डेमो मोड (नमूना डेटा + ${activeLiveCount} लाइव जांच)`
+        : `प्रोडक्शन मोड (${activeLiveCount} लाइव बाहरी जांच + समीक्षित रिपोर्ट)`;
 
     const recs = buildRecommendations(category, detectedType);
 
+    // Only include Demo Pattern Cluster in Demo Mode (strict separation requirement #6)
+    const relatedNetwork =
+      mode === 'demo' && demoMatch?.clusterId
+        ? PUBLIC_NETWORK_CLUSTERS.find((c) => c.id === demoMatch.clusterId) || null
+        : null;
+
     const responsePayload: ScamCheckResponse = {
       ok: true,
+      mode,
       checkedValue: rawValue,
       normalizedValue: normalized,
       detectedType,
@@ -295,27 +489,40 @@ export async function POST(req: NextRequest) {
       categoryTitleHi,
       confidenceNote,
       confidenceNoteHi,
-      demoMode: !hasExternalFeed,
-      dataSourceLabel: !hasExternalFeed
-        ? 'Demo Safety Registry, Pattern Rules & Local Citizen Reports'
-        : 'Configured Threat Feeds, Pattern Rules & Citizen Reports',
-      dataSourceLabelHi: !hasExternalFeed
-        ? 'डेमो सुरक्षा रजिस्ट्री, पैटर्न नियम और स्थानीय नागरिक रिपोर्ट'
-        : 'कॉन्फ़िगर थ्रेट फ़ीड, पैटर्न नियम और नागरिक रिपोर्ट',
+      demoMode: mode === 'demo',
+      dataSourceLabel,
+      dataSourceLabelHi,
+      sourcesChecked,
+      officialResources: getOfficialIndianResources(detectedType),
       analysis: {
-        whatWasChecked: `Checked "${rawValue}" as ${detectedType.toUpperCase()} format, compared against the demo safety registry, local unverified citizen submissions, and scam wording/link heuristics.`,
-        whatWasCheckedHi: `"${rawValue}" को ${detectedType.toUpperCase()} के रूप में जांचा गया और डेमो सुरक्षा रजिस्ट्री, स्थानीय नागरिक रिपोर्ट व धोखाधड़ी पैटर्न नियमों से मिलान किया गया।`,
-        whatWasFound: whatWasFoundEn,
-        whatWasFoundHi: whatWasFoundHi,
+        whatWasChecked: `Checked "${rawValue}" (${detectedType.toUpperCase()}) in ${mode.toUpperCase()} mode across ${sourcesChecked.length} source checks.`,
+        whatWasCheckedHi: `"${rawValue}" (${detectedType.toUpperCase()}) की ${mode === 'demo' ? 'डेमो' : 'प्रोडक्शन'} मोड में ${sourcesChecked.length} स्रोतों से जांच की गई।`,
+        whatWasFound:
+          sourcesChecked
+            .filter((s) => s.status === 'matched' || s.status === 'caution')
+            .map((s) => `${s.sourceName}: ${s.detailEn}`)
+            .join(' ') ||
+          (isOfficialIndiaHelpline
+            ? 'Verified official Government of India public safety helpline/portal.'
+            : 'No warning records found across available connected sources.'),
+        whatWasFoundHi:
+          sourcesChecked
+            .filter((s) => s.status === 'matched' || s.status === 'caution')
+            .map((s) => `${s.sourceName}: ${s.detailHi}`)
+            .join(' ') ||
+          (isOfficialIndiaHelpline
+            ? 'भारत सरकार की आधिकारिक हेल्पलाइन / पोर्टल से मेल खाता है।'
+            : 'उपलब्ध जुड़े हुए स्रोतों में कोई चेतावनी रिकॉर्ड नहीं मिला।'),
         verifiedComplaintsStatus:
-          demoMatch && demoMatch.verifiedComplaintCount > 0
-            ? `${demoMatch.verifiedComplaintCount} sample demo warning records exist in the demonstration dataset (synthetic test data, not a legal ruling).`
-            : 'No verified official law-enforcement complaint records are connected to this environment.',
+          mode === 'demo' && demoMatch && demoMatch.verifiedComplaintCount > 0
+            ? `[DEMO DATA] ${demoMatch.verifiedComplaintCount} simulated complaint records exist in demo dataset.`
+            : 'Official Government/Bank complaint registries (I4C / NPCI) require manual lookup on cybercrime.gov.in.',
         verifiedComplaintsStatusHi:
-          demoMatch && demoMatch.verifiedComplaintCount > 0
-            ? `डेमो डेटासेट में ${demoMatch.verifiedComplaintCount} नमूना चेतावनी रिकॉर्ड मौजूद हैं (यह प्रदर्शन डेटा है, कोई कानूनी फैसला नहीं)।`
-            : 'इस वातावरण में कोई आधिकारिक सत्यापित पुलिस शिकायत डेटाबेस जुड़ा नहीं है।',
-        unverifiedCommunityReportsCount: communityReportsCount,
+          mode === 'demo' && demoMatch && demoMatch.verifiedComplaintCount > 0
+            ? `[डेमो डेटा] डेमो सेट में ${demoMatch.verifiedComplaintCount} नमूना शिकायत रिकॉर्ड हैं।`
+            : 'आधिकारिक I4C / NPCI शिकायत रिकॉर्ड केवल cybercrime.gov.in पर मैन्युअल जांच द्वारा देखे जा सकते हैं।',
+        approvedCommunityReportsCount: reportStats.approvedCount,
+        pendingCommunityReportsCount: reportStats.pendingCount,
         suspiciousIndicators,
         suspiciousIndicatorsHi,
         unavailableInformation: unavailableInfoEn,
@@ -324,13 +531,13 @@ export async function POST(req: NextRequest) {
       recommendations: recs.en,
       recommendationsHi: recs.hi,
       relatedNetwork,
-      checkedAt: new Date().toISOString(),
+      checkedAt: nowIso,
     };
 
     return NextResponse.json(responsePayload);
   } catch {
     return NextResponse.json(
-      { ok: false, error: 'Unable to process your check right now. Please try again.' },
+      { ok: false, error: 'Unable to complete your check right now. Please try again.' },
       { status: 500 }
     );
   }

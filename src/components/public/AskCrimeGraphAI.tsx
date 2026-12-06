@@ -9,6 +9,7 @@ import {
   Loader2,
   ShieldCheck,
   User,
+  ExternalLink,
 } from 'lucide-react';
 import { AssistantMessage, Language } from '@/types/publicSafety';
 import { TRANSLATIONS } from '@/lib/i18n';
@@ -80,6 +81,7 @@ export const AskCrimeGraphAI: React.FC<AskCrimeGraphAIProps> = ({ language }) =>
             role: 'assistant',
             content: data.answer,
             steps: Array.isArray(data.steps) ? data.steps : [],
+            officialLinks: Array.isArray(data.officialLinks) ? data.officialLinks : [],
             emergencyNote: data.emergencyNote,
             disclaimer: data.disclaimer,
             source: data.source,
@@ -185,6 +187,23 @@ export const AskCrimeGraphAI: React.FC<AskCrimeGraphAIProps> = ({ language }) =>
                       <li key={idx}>{s}</li>
                     ))}
                   </ol>
+                )}
+
+                {msg.officialLinks && msg.officialLinks.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {msg.officialLinks.map((lnk, idx) => (
+                      <a
+                        key={idx}
+                        href={lnk.url}
+                        target={lnk.url.startsWith('http') ? '_blank' : undefined}
+                        rel={lnk.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-blue-200 hover:border-[#0F294A] text-xs font-semibold text-[#0F294A] transition"
+                      >
+                        <span>{lnk.label}</span>
+                        {lnk.url.startsWith('http') && <ExternalLink className="w-3 h-3 text-teal-600" />}
+                      </a>
+                    ))}
+                  </div>
                 )}
 
                 {msg.emergencyNote && (

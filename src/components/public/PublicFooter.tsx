@@ -56,6 +56,9 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({
             <button onClick={() => onSelectTab('scamcheck')} className="hover:text-white transition">
               {t.nav.scamcheck}
             </button>
+            <button onClick={() => onSelectTab('india-help')} className="hover:text-white transition">
+              {language === 'hi' ? '1930 सहायता' : 'India Cyber Help'}
+            </button>
             <button onClick={() => onSelectTab('report')} className="hover:text-white transition">
               {t.nav.report}
             </button>

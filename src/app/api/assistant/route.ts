@@ -278,10 +278,24 @@ export async function POST(req: NextRequest) {
               ok: true,
               answer: text,
               steps: [],
+              officialLinks: [
+                {
+                  label: effectiveLang === 'hi' ? 'हेल्पलाइन 1930 (वित्तीय धोखाधड़ी)' : 'Call 1930 (Cyber Financial Helpline)',
+                  url: 'tel:1930',
+                },
+                {
+                  label: effectiveLang === 'hi' ? 'cybercrime.gov.in (आधिकारिक पोर्टल)' : 'cybercrime.gov.in (Official Portal)',
+                  url: 'https://cybercrime.gov.in/',
+                },
+                {
+                  label: effectiveLang === 'hi' ? 'संचार साथी चक्षु पोर्टल' : 'Sanchar Saathi Chakshu Portal',
+                  url: 'https://sancharsaathi.gov.in/sfc/',
+                },
+              ],
               disclaimer:
                 effectiveLang === 'hi'
-                  ? 'यह केवल जन सुरक्षा मार्गदर्शन है, पुलिस या कानूनी सलाह नहीं।'
-                  : 'Educational safety guidance only — CrimeGraph AI is not police or legal authority.',
+                  ? 'यह केवल जन सुरक्षा मार्गदर्शन है — CrimeGraph AI कोई पुलिस जांच या कानूनी सलाह नहीं है।'
+                  : 'Educational public safety advice only — CrimeGraph AI is not police, bank authority, or an official investigation.',
               source: 'ai_model',
               timestamp: new Date().toISOString(),
             });
@@ -297,11 +311,25 @@ export async function POST(req: NextRequest) {
       ok: true,
       answer: kb.answer,
       steps: kb.steps,
+      officialLinks: [
+        {
+          label: effectiveLang === 'hi' ? 'हेल्पलाइन 1930 (तुरंत कॉल करें)' : 'Helpline 1930 (Financial Fraud)',
+          url: 'tel:1930',
+        },
+        {
+          label: effectiveLang === 'hi' ? 'cybercrime.gov.in (आधिकारिक रिपोर्ट)' : 'cybercrime.gov.in (Official Reporting)',
+          url: 'https://cybercrime.gov.in/',
+        },
+        {
+          label: effectiveLang === 'hi' ? 'चक्षु पोर्टल (नकली कॉल/SMS रिपोर्ट)' : 'Sanchar Saathi Chakshu (Fraud Calls/SMS)',
+          url: 'https://sancharsaathi.gov.in/sfc/',
+        },
+      ],
       emergencyNote: kb.emergencyNote,
       disclaimer:
         effectiveLang === 'hi'
-          ? 'यह केवल जन सुरक्षा मार्गदर्शन है, पुलिस या कानूनी सलाह नहीं।'
-          : 'Educational safety guidance only — CrimeGraph AI is not police or legal authority.',
+          ? 'यह केवल जन सुरक्षा मार्गदर्शन है — CrimeGraph AI कोई पुलिस जांच या कानूनी सलाह नहीं है।'
+          : 'Educational public safety advice only — CrimeGraph AI is not police, bank authority, or an official investigation.',
       source: 'safety_knowledge_base',
       timestamp: new Date().toISOString(),
     });

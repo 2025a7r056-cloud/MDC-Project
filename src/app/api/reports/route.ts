@@ -45,11 +45,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: true, report: found });
   }
 
-  // Never list raw user reports publicly — return only aggregate counts
   return NextResponse.json({
     ok: true,
     stats: getCommunityStats(),
-    privacyNote: 'Individual reports and reporter identities are never exposed publicly.',
+    privacyNote: 'Individual reports and reporter personal details are never exposed publicly.',
   });
 }
 
@@ -82,7 +81,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Validate optional evidence upload safely
     let safeEvidence:
       | {
           fileName: string;
@@ -124,16 +122,19 @@ export async function POST(req: NextRequest) {
         fileName: sanitizedFileName,
         mimeType: mimeType.toLowerCase(),
         sizeBytes,
-        // Keep stored artifact bounded to keep JSON store responsive
         dataBase64Snippet: contentBase64.slice(0, 16000),
       };
     }
 
     const detectedType = identifier ? detectIdentifierType(identifier) ?? undefined : undefined;
     const normalizedIdentifier =
-      identifier && detectedType ? normalizeIdentifier(identifier, detectedType) : identifier ? identifier.toLowerCase() : undefined;
+      identifier && detectedType
+        ? normalizeIdentifier(identifier, detectedType)
+        : identifier
+        ? identifier.toLowerCase()
+        : undefined;
 
-    const summary = addScamReport({
+    const { summary, isDuplicate } = addScamReport({
       category,
       identifier: identifier || undefined,
       normalizedIdentifier,
@@ -148,7 +149,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       report: summary,
-      message: 'Your report has been saved securely for pattern review.',
+      isDuplicate,
+      message: isDuplicate
+        ? `A similar report (${summary.duplicateOfReference}) already exists; your submission has been recorded as a linked duplicate for moderator review.`
+        : 'Your report has been saved securely and queued for administrator moderation.',
     });
   } catch {
     return NextResponse.json(

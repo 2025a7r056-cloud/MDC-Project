@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Lock, ArrowLeft, ShieldAlert, Loader2, LogOut } from 'lucide-react';
+import { Lock, ArrowLeft, ShieldAlert, Loader2, LogOut, Flag } from 'lucide-react';
+import { CitizenReportModeration } from './CitizenReportModeration';
 import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { OverviewDashboard } from '@/components/dashboard/OverviewDashboard';
@@ -273,13 +274,30 @@ export const AdvancedInvestigationPortal: React.FC<AdvancedInvestigationPortalPr
             Advanced Investigation ({authenticatedUser.displayName} • {userRole})
           </span>
         </div>
-        <button
-          onClick={handleLogout}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-100 font-semibold transition cursor-pointer"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>Sign Out</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() =>
+              setCurrentTab(currentTab === 'citizen-moderation' ? 'dashboard' : 'citizen-moderation')
+            }
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
+              currentTab === 'citizen-moderation'
+                ? 'bg-teal-500 text-[#0F294A]'
+                : 'bg-white/15 hover:bg-white/25 text-white'
+            }`}
+          >
+            <Flag className="w-3.5 h-3.5" />
+            <span>
+              {currentTab === 'citizen-moderation' ? 'Back to Graph Suite' : 'Moderate Citizen Reports'}
+            </span>
+          </button>
+          <button
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-100 font-semibold transition cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out</span>
+          </button>
+        </div>
       </div>
 
       <Navbar
@@ -311,6 +329,7 @@ export const AdvancedInvestigationPortal: React.FC<AdvancedInvestigationPortalPr
         />
 
         <main className="flex-1 overflow-y-auto tactical-bg h-[calc(100vh-6.25rem)]">
+          {currentTab === 'citizen-moderation' && <CitizenReportModeration />}
           {currentTab === 'dashboard' && (
             <OverviewDashboard
               entities={entities}

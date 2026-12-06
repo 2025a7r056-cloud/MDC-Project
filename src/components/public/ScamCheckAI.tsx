@@ -20,8 +20,13 @@ import {
   Check,
   ArrowRight,
   Sparkles,
+  Copy,
+  Share,
+  ExternalLink,
+  Calendar,
 } from 'lucide-react';
 import {
+  AppMode,
   Language,
   ScamCheckResponse,
   ScamCheckType,
@@ -34,6 +39,8 @@ import { SimpleNetworkView } from './SimpleNetworkView';
 
 interface ScamCheckAIProps {
   language: Language;
+  mode: AppMode;
+  onChangeMode: (mode: AppMode) => void;
   initialQuery?: string;
   initialType?: ScamCheckType;
   onOpenAdvancedInvestigation?: () => void;
@@ -41,17 +48,22 @@ interface ScamCheckAIProps {
 
 export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
   language,
+  mode,
+  onChangeMode,
   initialQuery = '',
   initialType = 'auto',
   onOpenAdvancedInvestigation,
 }) => {
   const t = TRANSLATIONS[language];
+  const isHi = language === 'hi';
+
   const [value, setValue] = useState(initialQuery);
   const [checkType, setCheckType] = useState<ScamCheckType>(initialType);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<ScamCheckResponse | null>(null);
   const [showNetwork, setShowNetwork] = useState(false);
+  const [copiedNotice, setCopiedNotice] = useState(false);
 
   // Inline Section D Report State
   const [reportCategory, setReportCategory] = useState<ScamReportCategory>('upi_scam');
@@ -67,8 +79,9 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
   const [reportSuccess, setReportSuccess] = useState<ScamReportPublicSummary | null>(null);
+  const [reportDuplicateMsg, setReportDuplicateMsg] = useState<string | null>(null);
 
-  const runCheck = async (valToCheck: string, typeToUse: ScamCheckType) => {
+  const runCheck = async (valToCheck: string, typeToUse: ScamCheckType, activeMode: AppMode = mode) => {
     const clean = valToCheck.trim();
     if (!clean) {
       setErrorMsg(t.hero.inputErrorEmpty);
@@ -79,13 +92,15 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
     setErrorMsg(null);
     setShowNetwork(false);
     setReportSuccess(null);
+    setReportDuplicateMsg(null);
     setReportError(null);
+    setCopiedNotice(false);
 
     try {
       const res = await fetch('/api/scamcheck', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: clean, type: typeToUse }),
+        body: JSON.stringify({ value: clean, type: typeToUse, mode: activeMode }),
       });
       const data = await res.json();
       if (!res.ok || !data?.ok) {
@@ -93,7 +108,6 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
         setResult(null);
       } else {
         setResult(data as ScamCheckResponse);
-        // Pick matching default category for inline report convenience
         const dt = (data as ScamCheckResponse).detectedType;
         if (dt === 'phone') setReportCategory('fake_call');
         else if (dt === 'upi') setReportCategory('upi_scam');
@@ -112,10 +126,49 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
     if (initialQuery.trim()) {
       setValue(initialQuery);
       setCheckType(initialType);
-      runCheck(initialQuery, initialType);
+      runCheck(initialQuery, initialType, mode);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuery, initialType]);
+
+  const handleCopyResult = async () => {
+    if (!result) return;
+    const summaryText = [
+      `CrimeGraph AI – ScamCheck Result (${result.mode.toUpperCase()} MODE)`,
+      `Checked: ${result.checkedValue} (${result.detectedType.toUpperCase()})`,
+      `Result: ${isHi ? result.categoryTitleHi : result.categoryTitle}`,
+      `Summary: ${isHi ? result.confidenceNoteHi : result.confidenceNote}`,
+      `Checked At: ${new Date(result.checkedAt).toLocaleString()}`,
+      `India Fraud Help: Call 1930 or visit https://cybercrime.gov.in/`,
+    ].join('\n');
+
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopiedNotice(true);
+      setTimeout(() => setCopiedNotice(false), 2500);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  const handleShareResult = async () => {
+    if (!result) return;
+    const text = `ScamCheck Alert (${result.mode.toUpperCase()}): "${result.checkedValue}" -> ${
+      isHi ? result.categoryTitleHi : result.categoryTitle
+    }. Verify before trusting. Cyber Helpline (India): 1930 / cybercrime.gov.in`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'CrimeGraph AI – Safety Check',
+          text,
+        });
+        return;
+      } catch {
+        // Fallback to copy
+      }
+    }
+    await handleCopyResult();
+  };
 
   const handleEvidenceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -144,7 +197,7 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
     e.preventDefault();
     if (reportDescription.trim().length < 15) {
       setReportError(
-        language === 'hi'
+        isHi
           ? 'कृपया कम से कम 15 अक्षरों में घटना का विवरण लिखें।'
           : 'Please provide a short description (at least 15 characters).'
       );
@@ -153,6 +206,8 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
 
     setReportSubmitting(true);
     setReportError(null);
+    setReportDuplicateMsg(null);
+
     try {
       const res = await fetch('/api/reports', {
         method: 'POST',
@@ -171,6 +226,9 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
         setReportError(data?.error || 'Could not submit report.');
       } else {
         setReportSuccess(data.report);
+        if (data.isDuplicate) {
+          setReportDuplicateMsg(data.message);
+        }
         setReportDescription('');
         setReportContact('');
         setEvidenceFile(null);
@@ -187,32 +245,35 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
       case 'known_warning':
         return {
           wrap: 'bg-red-50 border-red-300 text-red-950',
-          badge: 'bg-red-600 text-white',
           icon: ShieldAlert,
           iconColor: 'text-red-600',
         };
       case 'caution':
         return {
           wrap: 'bg-orange-50 border-orange-300 text-orange-950',
-          badge: 'bg-orange-600 text-white',
           icon: AlertTriangle,
           iconColor: 'text-orange-600',
         };
       case 'no_known_reports':
         return {
           wrap: 'bg-green-50 border-green-300 text-green-950',
-          badge: 'bg-green-600 text-white',
           icon: CheckCircle2,
           iconColor: 'text-green-600',
         };
       case 'unable_to_verify':
         return {
           wrap: 'bg-slate-100 border-slate-300 text-slate-900',
-          badge: 'bg-[#0F294A] text-white',
           icon: HelpCircle,
           iconColor: 'text-[#0F294A]',
         };
     }
+  };
+
+  const sourceBadge = (status: string) => {
+    if (status === 'matched') return 'bg-red-100 text-red-800 border-red-200';
+    if (status === 'caution') return 'bg-orange-100 text-orange-800 border-orange-200';
+    if (status === 'clean') return 'bg-green-100 text-green-800 border-green-200';
+    return 'bg-slate-100 text-slate-700 border-slate-200';
   };
 
   const types: { id: ScamCheckType; label: string; icon: React.FC<{ className?: string }> }[] = [
@@ -224,13 +285,68 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
     { id: 'crypto', label: t.hero.quickOptions.crypto, icon: Wallet },
   ];
 
+  const liveQuickSamples = [
+    {
+      type: 'url' as ScamCheckType,
+      labelEn: 'Official Portal (Live Check)',
+      labelHi: 'आधिकारिक पोर्टल (लाइव जांच)',
+      value: 'https://cybercrime.gov.in',
+    },
+    {
+      type: 'phone' as ScamCheckType,
+      labelEn: 'India Helpline 1930',
+      labelHi: 'भारत हेल्पलाइन 1930',
+      value: '1930',
+    },
+    {
+      type: 'upi' as ScamCheckType,
+      labelEn: 'Test Suspicious Support UPI',
+      labelHi: 'संदिग्ध सपोर्ट UPI उदाहरण',
+      value: 'helpdesk.kyc@okaxis',
+    },
+  ];
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 animate-fade-up">
       {/* Input Card */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-9 space-y-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F294A]">{t.scamCheck.title}</h1>
-          <p className="text-sm sm:text-base text-slate-600 mt-1.5">{t.scamCheck.subtitle}</p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#0F294A]">{t.scamCheck.title}</h1>
+            <p className="text-sm sm:text-base text-slate-600 mt-1.5">{t.scamCheck.subtitle}</p>
+          </div>
+
+          {/* Clear Production vs Demo Switch */}
+          <div className="inline-flex items-center bg-slate-100 rounded-2xl p-1 border border-slate-200 self-start">
+            <button
+              type="button"
+              onClick={() => {
+                onChangeMode('production');
+                if (value.trim()) runCheck(value, checkType, 'production');
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                mode === 'production'
+                  ? 'bg-teal-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {isHi ? 'प्रोडक्शन (लाइव)' : 'Production (Live)'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onChangeMode('demo');
+                if (value.trim()) runCheck(value, checkType, 'demo');
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                mode === 'demo'
+                  ? 'bg-orange-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {isHi ? 'डेमो मोड (नमूना)' : 'Demo Mode (Sample)'}
+            </button>
+          </div>
         </div>
 
         {/* Category Selector */}
@@ -265,7 +381,7 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            runCheck(value, checkType);
+            runCheck(value, checkType, mode);
           }}
           className="space-y-3"
         >
@@ -311,26 +427,31 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
           )}
         </form>
 
-        {/* Demo Quick Sample Buttons */}
+        {/* Quick Examples matching current Mode */}
         <div className="pt-2 border-t border-slate-100">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mb-2.5">
             <Sparkles className="w-3.5 h-3.5 text-teal-600" />
-            <span>{t.scamCheck.sampleTitle}</span>
+            <span>
+              {mode === 'demo'
+                ? t.scamCheck.sampleTitle
+                : isHi
+                ? 'लाइव सत्यापन उदाहरण आज़माएं:'
+                : 'Try a live verification check (Production Mode):'}
+            </span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {SAMPLE_QUICK_TESTS.map((sample) => (
+            {(mode === 'demo' ? SAMPLE_QUICK_TESTS : liveQuickSamples).map((sample) => (
               <button
                 key={sample.value}
                 type="button"
                 onClick={() => {
                   setValue(sample.value);
                   setCheckType(sample.type);
-                  runCheck(sample.value, sample.type);
+                  runCheck(sample.value, sample.type, mode);
                 }}
                 className="px-3 py-1.5 rounded-lg bg-blue-50/70 hover:bg-blue-100 text-[#0F294A] border border-blue-200 text-xs font-medium transition cursor-pointer"
-                title={sample.hintEn}
               >
-                {language === 'hi' ? sample.labelHi : sample.labelEn}
+                {isHi ? sample.labelHi : sample.labelEn}
               </button>
             ))}
           </div>
@@ -347,13 +468,46 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
             return (
               <div className={`rounded-3xl border-2 p-6 sm:p-8 shadow-sm ${style.wrap}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-80">
-                    {t.scamCheck.resultSectionA}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-xs font-semibold text-slate-700 border border-slate-200">
-                    <Info className="w-3.5 h-3.5 text-teal-600" />
-                    <span>{language === 'hi' ? result.dataSourceLabelHi : result.dataSourceLabel}</span>
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider opacity-80">
+                      {t.scamCheck.resultSectionA}
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                        result.demoMode
+                          ? 'bg-orange-600 text-white'
+                          : 'bg-teal-700 text-white'
+                      }`}
+                    >
+                      {result.demoMode
+                        ? isHi
+                          ? 'डेमो डेटा मोड'
+                          : 'DEMO DATA'
+                        : isHi
+                        ? 'प्रोडक्शन (लाइव)'
+                        : 'PRODUCTION'}
+                    </span>
+                  </div>
+
+                  {/* Copy & Share Actions */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopyResult}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer"
+                    >
+                      {copiedNotice ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedNotice ? (isHi ? 'कॉपी हुआ' : 'Copied') : isHi ? 'कॉपी करें' : 'Copy'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleShareResult}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer"
+                    >
+                      <Share className="w-3.5 h-3.5" />
+                      <span>{isHi ? 'साझा करें' : 'Share'}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex items-start gap-4">
@@ -362,10 +516,10 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
                   </div>
                   <div>
                     <h2 className="text-2xl sm:text-3xl font-extrabold">
-                      {language === 'hi' ? result.categoryTitleHi : result.categoryTitle}
+                      {isHi ? result.categoryTitleHi : result.categoryTitle}
                     </h2>
                     <p className="text-sm sm:text-base mt-2 leading-relaxed opacity-90">
-                      {language === 'hi' ? result.confidenceNoteHi : result.confidenceNote}
+                      {isHi ? result.confidenceNoteHi : result.confidenceNote}
                     </p>
                   </div>
                 </div>
@@ -377,11 +531,55 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
             );
           })()}
 
-          {/* B. ANALYSIS */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
-            <h3 className="text-lg font-bold text-[#0F294A] border-b border-slate-100 pb-3">
-              {t.scamCheck.resultSectionB}
-            </h3>
+          {/* B. ANALYSIS + VERIFIABLE SOURCES & DATES */}
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <h3 className="text-lg font-bold text-[#0F294A]">{t.scamCheck.resultSectionB}</h3>
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                <Calendar className="w-3.5 h-3.5" />
+                <span>{new Date(result.checkedAt).toLocaleString()}</span>
+              </span>
+            </div>
+
+            {/* Source-by-Source Verification Ledger */}
+            <div className="space-y-3">
+              <div className="text-xs font-bold uppercase text-slate-500">
+                {isHi ? 'जांचे गए स्रोत और दिनांक (Sources & Timestamps)' : 'Sources Checked & Evidence Dates'}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {result.sourcesChecked.map((src, idx) => (
+                  <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-bold text-[#0F294A]">{src.sourceName}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${sourceBadge(src.status)}`}>
+                        {src.status.toUpperCase()}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      {isHi ? src.detailHi : src.detailEn}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
+                      <span>
+                        {src.recordDate
+                          ? `${isHi ? 'रिकॉर्ड तिथि' : 'Record date'}: ${src.recordDate.slice(0, 10)}`
+                          : `${isHi ? 'जांच समय' : 'Checked'}: ${src.checkedAt.slice(0, 10)}`}
+                      </span>
+                      {src.sourceUrl && (
+                        <a
+                          href={src.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
+                        >
+                          <span>{isHi ? 'स्रोत खोलें' : 'Source'}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -389,87 +587,70 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
                   {t.scamCheck.whatWasChecked}
                 </div>
                 <p className="text-sm text-slate-800 mt-1.5">
-                  {language === 'hi' ? result.analysis.whatWasCheckedHi : result.analysis.whatWasChecked}
+                  {isHi ? result.analysis.whatWasCheckedHi : result.analysis.whatWasChecked}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="text-xs font-bold uppercase text-slate-500">
-                  {t.scamCheck.whatWasFound}
+                  {isHi ? 'समीक्षित नागरिक रिपोर्ट' : 'Moderated Citizen Reports'}
                 </div>
                 <p className="text-sm text-slate-800 mt-1.5">
-                  {language === 'hi' ? result.analysis.whatWasFoundHi : result.analysis.whatWasFound}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <div className="text-xs font-bold uppercase text-slate-500">
-                  {t.scamCheck.verifiedStatus}
-                </div>
-                <p className="text-sm text-slate-800 mt-1.5">
-                  {language === 'hi'
-                    ? result.analysis.verifiedComplaintsStatusHi
-                    : result.analysis.verifiedComplaintsStatus}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <div className="text-xs font-bold uppercase text-slate-500">
-                  {t.scamCheck.communityReports}
-                </div>
-                <p className="text-2xl font-extrabold text-[#0F294A] mt-1">
-                  {result.analysis.unverifiedCommunityReportsCount}
+                  <span className="font-bold text-[#0F294A] text-lg">
+                    {result.analysis.approvedCommunityReportsCount}
+                  </span>{' '}
+                  {isHi ? 'स्वीकृत' : 'approved'} •{' '}
+                  <span className="text-slate-600">
+                    {result.analysis.pendingCommunityReportsCount}{' '}
+                    {isHi ? 'समीक्षाधीन (असत्यापित)' : 'pending review'}
+                  </span>
                 </p>
               </div>
             </div>
 
-            {/* Suspicious Indicators */}
-            <div className="p-4 rounded-2xl bg-orange-50/50 border border-orange-200">
-              <div className="text-xs font-bold uppercase text-orange-900 mb-2">
-                {t.scamCheck.suspiciousIndicators}
-              </div>
-              {(language === 'hi'
-                ? result.analysis.suspiciousIndicatorsHi
-                : result.analysis.suspiciousIndicators
-              ).length > 0 ? (
-                <ul className="space-y-1.5 text-sm text-slate-800 list-disc pl-5">
-                  {(language === 'hi'
-                    ? result.analysis.suspiciousIndicatorsHi
-                    : result.analysis.suspiciousIndicators
-                  ).map((ind, idx) => (
-                    <li key={idx}>{ind}</li>
+            {/* Official Indian Portals Direct Lookup */}
+            {result.officialResources.length > 0 && (
+              <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase text-[#0F294A]">
+                  <Info className="w-4 h-4 text-teal-600" />
+                  <span>
+                    {isHi
+                      ? 'आधिकारिक भारतीय साइबर सुरक्षा जांच संसाधन'
+                      : 'Official Indian Cybercrime Suspect & Reporting Resources'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {result.officialResources.map((resLink, idx) => (
+                    <a
+                      key={idx}
+                      href={resLink.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-3 rounded-xl bg-white border border-blue-200 hover:border-[#0F294A] transition block"
+                    >
+                      <div className="flex items-center justify-between text-xs font-bold text-[#0F294A]">
+                        <span>{isHi ? resLink.labelHi : resLink.labelEn}</span>
+                        <ExternalLink className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                      </div>
+                      <p className="text-[11px] text-slate-600 mt-1">
+                        {isHi ? resLink.noteHi : resLink.noteEn}
+                      </p>
+                    </a>
                   ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-slate-700">{t.scamCheck.noIndicators}</p>
-              )}
-            </div>
-
-            {/* Unavailable Info */}
-            <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200">
-              <div className="text-xs font-bold uppercase text-[#0F294A] mb-2">
-                {t.scamCheck.unavailableInfo}
+                </div>
               </div>
-              <ul className="space-y-1.5 text-sm text-slate-700 list-disc pl-5">
-                {(language === 'hi'
-                  ? result.analysis.unavailableInformationHi
-                  : result.analysis.unavailableInformation
-                ).map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
+            )}
 
-            {/* Optional Simplified Connected Network Toggle */}
+            {/* Demo Network Pattern Preview (strictly Demo Mode only) */}
             {result.relatedNetwork && (
               <div className="pt-2">
                 <button
                   type="button"
                   onClick={() => setShowNetwork(!showNetwork)}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 text-sm font-bold transition cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-300 text-sm font-bold transition cursor-pointer"
                 >
                   <Share2 className="w-4 h-4" />
-                  <span>{t.scamCheck.seeNetworkBtn}</span>
+                  <span>{t.scamCheck.seeNetworkBtn} [Demo]</span>
                 </button>
 
                 {showNetwork && (
@@ -490,7 +671,7 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
               {t.scamCheck.resultSectionC}
             </h3>
             <ul className="space-y-3">
-              {(language === 'hi' ? result.recommendationsHi : result.recommendations).map((rec, i) => (
+              {(isHi ? result.recommendationsHi : result.recommendations).map((rec, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm sm:text-base text-slate-800">
                   <CheckCircle2 className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
                   <span>{rec}</span>
@@ -518,6 +699,11 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
                     {reportSuccess.referenceNumber}
                   </span>
                 </p>
+                {reportDuplicateMsg && (
+                  <p className="text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 p-2 rounded-lg">
+                    {reportDuplicateMsg}
+                  </p>
+                )}
                 <p className="text-xs text-green-800">{reportSuccess.privacyNote}</p>
               </div>
             ) : (

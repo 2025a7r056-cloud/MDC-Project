@@ -5,20 +5,21 @@ import { PublicNavbar, PublicTab } from '@/components/public/PublicNavbar';
 import { PublicFooter } from '@/components/public/PublicFooter';
 import { HomePage } from '@/components/public/HomePage';
 import { ScamCheckAI } from '@/components/public/ScamCheckAI';
+import { IndiaCyberHelp } from '@/components/public/IndiaCyberHelp';
 import { ReportScamPage } from '@/components/public/ReportScamPage';
 import { SafetyLearningCentre } from '@/components/public/SafetyLearningCentre';
 import { AskCrimeGraphAI } from '@/components/public/AskCrimeGraphAI';
 import { AboutUsPage } from '@/components/public/AboutUsPage';
 import { SimpleNetworkView } from '@/components/public/SimpleNetworkView';
 import { AdvancedInvestigationPortal } from '@/components/advanced/AdvancedInvestigationPortal';
-import { Language, ScamCheckType } from '@/types/publicSafety';
+import { AppMode, Language, ScamCheckType } from '@/types/publicSafety';
 
 export default function CrimeGraphPublicSafetyApp() {
   const [currentTab, setCurrentTab] = useState<PublicTab>('home');
   const [language, setLanguage] = useState<Language>('en');
+  const [mode, setMode] = useState<AppMode>('production');
   const [advancedMode, setAdvancedMode] = useState<boolean>(false);
 
-  // Pre-filled ScamCheck state when launching from Homepage hero
   const [scamCheckSeed, setScamCheckSeed] = useState<{
     query: string;
     type: ScamCheckType;
@@ -31,8 +32,12 @@ export default function CrimeGraphPublicSafetyApp() {
       if (savedLang === 'en' || savedLang === 'hi') {
         setLanguage(savedLang);
       }
+      const savedMode = localStorage.getItem('crimegraph-public-mode');
+      if (savedMode === 'production' || savedMode === 'demo') {
+        setMode(savedMode);
+      }
     } catch {
-      // Ignore storage access errors
+      // Ignore storage errors
     }
   }, []);
 
@@ -41,7 +46,16 @@ export default function CrimeGraphPublicSafetyApp() {
     try {
       localStorage.setItem('crimegraph-public-lang', lang);
     } catch {
-      // Ignore storage access errors
+      // Ignore
+    }
+  };
+
+  const handleChangeMode = (nextMode: AppMode) => {
+    setMode(nextMode);
+    try {
+      localStorage.setItem('crimegraph-public-mode', nextMode);
+    } catch {
+      // Ignore
     }
   };
 
@@ -56,13 +70,11 @@ export default function CrimeGraphPublicSafetyApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Restricted Advanced Investigation Mode (preserves full existing analytics workspace behind auth)
   if (advancedMode) {
     return (
       <AdvancedInvestigationPortal
         onExitToPublic={() => {
           setAdvancedMode(false);
-          // Ensure clean public light mode is restored if toggled inside advanced mode
           document.documentElement.classList.remove('dark');
           document.documentElement.classList.add('light');
         }}
@@ -77,6 +89,8 @@ export default function CrimeGraphPublicSafetyApp() {
         onSelectTab={handleSelectTab}
         language={language}
         onChangeLanguage={handleChangeLanguage}
+        mode={mode}
+        onChangeMode={handleChangeMode}
         onOpenAdvancedInvestigation={() => setAdvancedMode(true)}
       />
 
@@ -84,6 +98,8 @@ export default function CrimeGraphPublicSafetyApp() {
         {currentTab === 'home' && (
           <HomePage
             language={language}
+            mode={mode}
+            onChangeMode={handleChangeMode}
             onRunScamCheck={handleRunScamCheckFromHome}
             onSelectTab={handleSelectTab}
           />
@@ -93,11 +109,15 @@ export default function CrimeGraphPublicSafetyApp() {
           <ScamCheckAI
             key={scamCheckSeed.nonce}
             language={language}
+            mode={mode}
+            onChangeMode={handleChangeMode}
             initialQuery={scamCheckSeed.query}
             initialType={scamCheckSeed.type}
             onOpenAdvancedInvestigation={() => setAdvancedMode(true)}
           />
         )}
+
+        {currentTab === 'india-help' && <IndiaCyberHelp language={language} />}
 
         {currentTab === 'report' && <ReportScamPage language={language} />}
 
