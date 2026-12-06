@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   SearchCheck,
   Phone,
@@ -81,12 +81,22 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
   const [reportSuccess, setReportSuccess] = useState<ScamReportPublicSummary | null>(null);
   const [reportDuplicateMsg, setReportDuplicateMsg] = useState<string | null>(null);
 
+  const latestRequestIdRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   const runCheck = async (valToCheck: string, typeToUse: ScamCheckType, activeMode: AppMode = mode) => {
     const clean = valToCheck.trim();
     if (!clean) {
       setErrorMsg(t.hero.inputErrorEmpty);
       return;
     }
+
+    const requestId = ++latestRequestIdRef.current;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     setLoading(true);
     setErrorMsg(null);
@@ -101,8 +111,11 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ value: clean, type: typeToUse, mode: activeMode }),
+        signal: controller.signal,
       });
       const data = await res.json();
+      if (requestId !== latestRequestIdRef.current) return;
+
       if (!res.ok || !data?.ok) {
         setErrorMsg(data?.error || 'Could not complete check. Please verify the format.');
         setResult(null);
@@ -115,10 +128,13 @@ export const ScamCheckAI: React.FC<ScamCheckAIProps> = ({
         else if (dt === 'email') setReportCategory('job_scam');
         else if (dt === 'crypto') setReportCategory('investment_scam');
       }
-    } catch {
+    } catch (err: any) {
+      if (err?.name === 'AbortError' || requestId !== latestRequestIdRef.current) return;
       setErrorMsg('Network error while checking. Please try again.');
     } finally {
-      setLoading(false);
+      if (requestId === latestRequestIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
