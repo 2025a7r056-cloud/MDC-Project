@@ -98,15 +98,13 @@ export const EntityDrawer: React.FC<EntityDrawerProps> = ({
         </button>
       </div>
 
-      <div className="p-6 space-y-6 flex-1">
-        {/* Risk & Verification Indicators */}
+      <div className="p-6 space-y-5 flex-1">
+        {/* Risk & Status */}
         <div className="grid grid-cols-2 gap-3">
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#14120f] border border-slate-200 dark:border-[#25201a] shadow-xs">
-            <span className="text-[10px] font-mono text-slate-500 dark:text-[#8f8270] uppercase tracking-wider block">
-              Risk Level &amp; Score
-            </span>
+            <span className="text-[11px] text-slate-500 dark:text-[#8f8270] block">Risk Score</span>
             <div className="flex items-center justify-between mt-1">
-              <span className="text-base font-bold font-mono text-red-500 dark:text-[#c27d78] capitalize">
+              <span className="text-base font-bold text-red-500 dark:text-[#c27d78] capitalize">
                 {entity.riskLevel}
               </span>
               <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-red-100 dark:bg-[#201413] border border-red-300 dark:border-[#c27d78]/30 text-red-700 dark:text-[#c27d78]">
@@ -116,16 +114,12 @@ export const EntityDrawer: React.FC<EntityDrawerProps> = ({
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#14120f] border border-slate-200 dark:border-[#25201a] shadow-xs">
-            <span className="text-[10px] font-mono text-slate-500 dark:text-[#8f8270] uppercase tracking-wider block">
-              Intelligence Status
-            </span>
+            <span className="text-[11px] text-slate-500 dark:text-[#8f8270] block">Status</span>
             <div className="flex items-center justify-between mt-1">
-              <span className="text-base font-bold font-mono text-cyan-600 dark:text-[#dfd5bf] capitalize">
+              <span className="text-base font-bold text-cyan-600 dark:text-[#dfd5bf] capitalize">
                 {entity.verificationStatus}
               </span>
-              <span className="text-xs font-mono text-emerald-600 dark:text-[#7a9a83] flex items-center gap-1 font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5" /> Admiralty {entity.provenance.admiraltyCode}
-              </span>
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#7a9a83]" />
             </div>
           </div>
         </div>
@@ -138,73 +132,59 @@ export const EntityDrawer: React.FC<EntityDrawerProps> = ({
           }}
           className="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 dark:bg-[#dfd5bf] text-white dark:text-[#080706] hover:dark:bg-[#e8dec8] font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm"
         >
-          <Share2 className="w-4 h-4" /> Focus and Expand in Network Graph
+          <Share2 className="w-4 h-4" /> Open in Network Graph
         </button>
 
-        {/* Executive Summary */}
-        <div className="space-y-2">
-          <h3 className="text-xs font-mono uppercase text-slate-500 dark:text-[#8f8270] font-semibold tracking-wider">
-            Investigative Intelligence Dossier
-          </h3>
+        {/* Summary */}
+        <div className="space-y-1.5">
+          <h3 className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf]">Summary</h3>
           <p className="text-xs text-slate-700 dark:text-[#cfc1ab] leading-relaxed bg-slate-50 dark:bg-[#14120f] p-3.5 rounded-xl border border-slate-200 dark:border-[#25201a]">
             {entity.summary}
           </p>
         </div>
 
-        {/* Identification & Provenance */}
-        <div className="space-y-2">
-          <h3 className="text-xs font-mono uppercase text-slate-500 dark:text-[#8f8270] font-semibold tracking-wider">
-            Identifiers &amp; Provenance
-          </h3>
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#14120f] border border-slate-200 dark:border-[#25201a] text-xs font-mono space-y-2">
+        {/* Details */}
+        <div className="space-y-1.5">
+          <h3 className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf]">Details</h3>
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#14120f] border border-slate-200 dark:border-[#25201a] text-xs space-y-2">
             {entity.identification.passport && (
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-[#8f8270]">Passport / ID:</span>
-                <span className="text-slate-800 dark:text-[#dfd5bf] font-medium">{entity.identification.passport}</span>
+                <span className="text-slate-500 dark:text-[#8f8270]">ID / Passport:</span>
+                <span className="text-slate-800 dark:text-[#dfd5bf] font-mono">{entity.identification.passport}</span>
               </div>
             )}
             {entity.identification.walletAddress && (
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-[#8f8270]">Crypto Wallet:</span>
-                <span className="text-amber-600 dark:text-[#d4af37] truncate max-w-[220px] font-medium">
+                <span className="text-slate-500 dark:text-[#8f8270]">Wallet:</span>
+                <span className="text-amber-600 dark:text-[#d4af37] truncate max-w-[220px] font-mono">
                   {entity.identification.walletAddress}
                 </span>
               </div>
             )}
             {entity.identification.iban && (
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-[#8f8270]">IBAN / Account:</span>
-                <span className="text-slate-800 dark:text-[#dfd5bf] font-medium">{entity.identification.iban}</span>
+                <span className="text-slate-500 dark:text-[#8f8270]">Account:</span>
+                <span className="text-slate-800 dark:text-[#dfd5bf] font-mono">{entity.identification.iban}</span>
               </div>
             )}
             {entity.identification.imei && (
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-[#8f8270]">IMEI:</span>
-                <span className="text-slate-800 dark:text-[#dfd5bf] font-medium">{entity.identification.imei}</span>
+                <span className="text-slate-500 dark:text-[#8f8270]">Device ID:</span>
+                <span className="text-slate-800 dark:text-[#dfd5bf] font-mono">{entity.identification.imei}</span>
               </div>
             )}
             <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-[#25201a] text-slate-600 dark:text-[#8f8270]">
-              <span>Source Doc:</span>
-              <span className="text-slate-800 dark:text-[#dfd5bf] font-medium">{entity.provenance.sourceDocument}</span>
-            </div>
-            <div className="flex justify-between text-slate-600 dark:text-[#8f8270]">
-              <span>Collecting Agency:</span>
-              <span className="text-slate-800 dark:text-[#dfd5bf] font-medium">{entity.provenance.collectorAgency}</span>
-            </div>
-            <div className="flex justify-between text-slate-600 dark:text-[#8f8270]">
-              <span>First / Last Seen:</span>
-              <span className="text-cyan-600 dark:text-[#dfd5bf] font-semibold">{entity.firstSeen} → {entity.lastSeen}</span>
+              <span>Active Dates:</span>
+              <span className="text-cyan-600 dark:text-[#dfd5bf] font-mono">{entity.firstSeen} → {entity.lastSeen}</span>
             </div>
           </div>
         </div>
 
-        {/* Known Relationships */}
+        {/* Connections */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-mono uppercase text-slate-500 dark:text-[#8f8270] font-semibold tracking-wider">
-              Connected Relationships ({connectedRels.length})
-            </h3>
-          </div>
+          <h3 className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf]">
+            Connections ({connectedRels.length})
+          </h3>
 
           <div className="space-y-2">
             {connectedRels.map((rel) => {
@@ -219,8 +199,8 @@ export const EntityDrawer: React.FC<EntityDrawerProps> = ({
                 >
                   <div>
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="text-slate-500 dark:text-[#8f8270] font-mono text-[10px]">
-                        {isOutgoing ? 'OUTGOING →' : '← INCOMING'}
+                      <span className="text-slate-400 font-mono text-[10px]">
+                        {isOutgoing ? 'TO' : 'FROM'}
                       </span>
                       <span className="font-semibold text-slate-900 dark:text-[#dfd5bf] group-hover:text-cyan-600 dark:group-hover:text-[#f4ede1] transition">
                         {otherId}
@@ -243,11 +223,11 @@ export const EntityDrawer: React.FC<EntityDrawerProps> = ({
           </div>
         </div>
 
-        {/* Linked Investigations */}
+        {/* Related Cases */}
         {linkedCases.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-xs font-mono uppercase text-slate-500 dark:text-[#8f8270] font-semibold tracking-wider">
-              Linked Taskforce Cases ({linkedCases.length})
+            <h3 className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf]">
+              Related Cases ({linkedCases.length})
             </h3>
             <div className="space-y-2">
               {linkedCases.map((c) => (
@@ -255,11 +235,11 @@ export const EntityDrawer: React.FC<EntityDrawerProps> = ({
                   key={c.id}
                   className="p-3 rounded-lg bg-slate-50 dark:bg-[#14120f] border border-slate-200 dark:border-[#25201a] text-xs space-y-1 shadow-xs"
                 >
-                  <div className="flex items-center justify-between font-mono">
-                    <span className="text-cyan-600 dark:text-[#dfd5bf] font-bold">{c.codeName}</span>
+                  <div className="flex items-center justify-between">
+                    <span className="text-cyan-600 dark:text-[#dfd5bf] font-semibold">{c.codeName}</span>
                     <span className="text-[10px] uppercase text-purple-600 dark:text-[#c5b497] font-semibold">{c.priority}</span>
                   </div>
-                  <div className="text-slate-800 dark:text-[#cfc1ab] font-medium">{c.title}</div>
+                  <div className="text-slate-700 dark:text-[#cfc1ab]">{c.title}</div>
                 </div>
               ))}
             </div>

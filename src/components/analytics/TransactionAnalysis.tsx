@@ -333,9 +333,9 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
       {/* Header & Tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-[#f4ede1]">Transaction Analysis</h2>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-[#f4ede1]">Transactions</h2>
           <p className="text-xs text-slate-600 dark:text-[#b8ad99] mt-1">
-            Trace financial routes between accounts and detect unusual activity.
+            Follow money routes between accounts and review flagged transfers.
           </p>
         </div>
 
@@ -343,39 +343,35 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
         <div className="flex items-center p-1 bg-slate-100 dark:bg-[#15120e] border border-slate-300 dark:border-[#2f2a23] rounded-xl">
           <button
             onClick={() => setActiveTab('tracer')}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               activeTab === 'tracer'
                 ? 'bg-white dark:bg-[#dfd5bf] text-slate-950 dark:text-[#080706] shadow-sm'
                 : 'text-slate-600 dark:text-[#9e907d] hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Route className="w-4 h-4" />
-            <span>Path Tracer</span>
+            <span>Trace Money</span>
           </button>
           <button
             onClick={() => setActiveTab('monitoring')}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               activeTab === 'monitoring'
                 ? 'bg-white dark:bg-[#dfd5bf] text-slate-950 dark:text-[#080706] shadow-sm'
                 : 'text-slate-600 dark:text-[#9e907d] hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <CircleDollarSign className="w-4 h-4" />
-            <span>Transaction Ledger</span>
+            <span>All Transfers</span>
           </button>
         </div>
       </div>
 
-      {/* =========================================================================
-          TAB 1: GUIDED TRANSACTION PATH TRACER
-      ========================================================================= */}
+      {/* TAB 1: TRACE MONEY */}
       {activeTab === 'tracer' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          {/* Preset Demonstrations Row */}
-          <div className="flex flex-wrap items-center gap-2 p-3 bg-slate-50 dark:bg-[#12100e] border border-slate-200 dark:border-[#2f2a23] rounded-xl text-xs font-mono">
-            <span className="text-slate-500 dark:text-[#8f8270] flex items-center gap-1 font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-[#dfd5bf]" /> Quick Scenarios:
-            </span>
+          {/* Quick Examples */}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-slate-500 dark:text-[#8f8270] font-medium">Examples:</span>
             <button
               onClick={() => {
                 setTraceSource('ENT-001');
@@ -383,9 +379,9 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                 setTraceMaxHops(3);
                 setHasTraced(true);
               }}
-              className="px-2.5 py-1 rounded bg-white dark:bg-[#1e1a14] border border-slate-300 dark:border-[#383127] text-slate-700 dark:text-[#dfd5bf] hover:border-amber-500 transition text-[11px]"
+              className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1e1a14] border border-slate-200 dark:border-[#383127] text-slate-700 dark:text-[#dfd5bf] hover:border-amber-500 transition text-xs"
             >
-              Vance ➔ Drake
+              Vance → Drake
             </button>
             <button
               onClick={() => {
@@ -394,9 +390,9 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                 setTraceMaxHops(4);
                 setHasTraced(true);
               }}
-              className="px-2.5 py-1 rounded bg-white dark:bg-[#1e1a14] border border-slate-300 dark:border-[#383127] text-slate-700 dark:text-[#dfd5bf] hover:border-amber-500 transition text-[11px]"
+              className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1e1a14] border border-slate-200 dark:border-[#383127] text-slate-700 dark:text-[#dfd5bf] hover:border-amber-500 transition text-xs"
             >
-              Cipher Capital ➔ Golden Horizon
+              Cipher Capital → Golden Horizon
             </button>
             <button
               onClick={() => {
@@ -405,97 +401,75 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                 setTraceMaxHops(3);
                 setHasTraced(true);
               }}
-              className="px-2.5 py-1 rounded bg-white dark:bg-[#1e1a14] border border-slate-300 dark:border-[#383127] text-slate-700 dark:text-[#dfd5bf] hover:border-amber-500 transition text-[11px]"
+              className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1e1a14] border border-slate-200 dark:border-[#383127] text-slate-700 dark:text-[#dfd5bf] hover:border-amber-500 transition text-xs"
             >
-              Blackwood ➔ Swiss Private Bank
+              Blackwood → Swiss Private Bank
             </button>
           </div>
 
-          {/* Interactive Configuration Panel */}
-          <div className="p-5 rounded-xl glass-panel border border-slate-200 dark:border-[#2f2a23] shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-              <span className="text-xs font-mono uppercase tracking-wider font-bold text-slate-800 dark:text-[#f4ede1] flex items-center gap-2">
-                <Route className="w-4 h-4 text-amber-500 dark:text-[#dfd5bf]" />
-                Find Route Between Accounts
-              </span>
-              <span className="text-[11px] font-mono text-slate-500 dark:text-[#8f8270]">
-                Shortest Path
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-mono">
-              {/* Step 1: Source */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700 dark:text-[#dfd5bf] flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-600 dark:text-[#dfd5bf] flex items-center justify-center text-[10px]">1</span>
-                  Source Account
-                </label>
+          {/* Route Selector */}
+          <div className="p-5 rounded-xl glass-panel border border-slate-200 dark:border-[#2f2a23] shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf] block">From</label>
                 <select
                   value={traceSource}
                   onChange={(e) => setTraceSource(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-2 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none focus:border-amber-400 dark:focus:border-[#dfd5bf]"
+                  className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-2 text-xs text-slate-900 dark:text-[#f4ede1] focus:outline-none focus:border-amber-400 dark:focus:border-[#dfd5bf]"
                 >
                   {entities.map((e) => (
                     <option key={e.id} value={e.id}>
-                      {e.id} - {e.name} ({e.type.replace('_', ' ')})
+                      {e.name}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Step 2: Destination */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700 dark:text-[#dfd5bf] flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-600 dark:text-[#dfd5bf] flex items-center justify-center text-[10px]">2</span>
-                  Target Account
-                </label>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf] block">To</label>
                 <select
                   value={traceTarget}
                   onChange={(e) => setTraceTarget(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-2 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none focus:border-amber-400 dark:focus:border-[#dfd5bf]"
+                  className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-2 text-xs text-slate-900 dark:text-[#f4ede1] focus:outline-none focus:border-amber-400 dark:focus:border-[#dfd5bf]"
                 >
                   {entities.map((e) => (
                     <option key={e.id} value={e.id}>
-                      {e.id} - {e.name} ({e.type.replace('_', ' ')})
+                      {e.name}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Step 3: Filters (Hops & Channels) */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700 dark:text-[#dfd5bf] flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-600 dark:text-[#dfd5bf] flex items-center justify-center text-[10px]">3</span>
-                  Max Hops &amp; Type
-                </label>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf] block">Max Steps &amp; Type</label>
                 <div className="flex gap-2">
                   <select
                     value={traceMaxHops}
                     onChange={(e) => setTraceMaxHops(Number(e.target.value))}
-                    className="w-1/2 bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2 py-2 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none"
+                    className="w-1/2 bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2 py-2 text-xs text-slate-900 dark:text-[#f4ede1] focus:outline-none"
                   >
-                    <option value="1">1 Hop</option>
-                    <option value="2">2 Hops</option>
-                    <option value="3">3 Hops</option>
-                    <option value="4">4 Hops</option>
-                    <option value="5">5 Hops</option>
+                    <option value="1">1 Step</option>
+                    <option value="2">2 Steps</option>
+                    <option value="3">3 Steps</option>
+                    <option value="4">4 Steps</option>
+                    <option value="5">5 Steps</option>
                   </select>
                   <select
                     value={traceChannel}
                     onChange={(e) => setTraceChannel(e.target.value as any)}
-                    className="w-1/2 bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2 py-2 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none"
+                    className="w-1/2 bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2 py-2 text-xs text-slate-900 dark:text-[#f4ede1] focus:outline-none"
                   >
-                    <option value="all">All Types</option>
-                    <option value="financial">Financial Only</option>
-                    <option value="corporate">Corporate Only</option>
+                    <option value="all">All</option>
+                    <option value="financial">Money Only</option>
+                    <option value="corporate">Ownership Only</option>
                   </select>
                 </div>
               </div>
 
-              <div className="space-y-1.5 flex flex-col justify-end">
+              <div className="flex flex-col justify-end">
                 <button
                   onClick={() => setHasTraced(true)}
-                  className="w-full py-2 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-[#dfd5bf] text-white dark:text-[#080706] hover:dark:bg-[#e8dec8] font-bold text-xs font-mono shadow-sm flex items-center justify-center gap-2 transition"
+                  className="w-full py-2 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-[#dfd5bf] text-white dark:text-[#080706] hover:dark:bg-[#e8dec8] font-semibold text-xs shadow-sm flex items-center justify-center gap-2 transition"
                 >
                   <Route className="w-4 h-4" />
                   <span>Trace Route</span>
@@ -742,15 +716,14 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="border-b border-slate-200 dark:border-[#2f2a23] bg-slate-50/50 dark:bg-[#12100e] text-slate-500 dark:text-[#8f8270] font-mono text-[11px] uppercase">
-                            <th className="py-2.5 px-3">Hop #</th>
-                            <th className="py-2.5 px-3">Origin Entity</th>
-                            <th className="py-2.5 px-3">Target Entity</th>
-                            <th className="py-2.5 px-3">Channel / Type</th>
+                          <tr className="border-b border-slate-200 dark:border-[#2f2a23] bg-slate-50/50 dark:bg-[#12100e] text-slate-500 dark:text-[#8f8270] text-[11px] uppercase">
+                            <th className="py-2.5 px-3">Step</th>
+                            <th className="py-2.5 px-3">From</th>
+                            <th className="py-2.5 px-3">To</th>
+                            <th className="py-2.5 px-3">Type</th>
                             <th className="py-2.5 px-3">Date</th>
-                            <th className="py-2.5 px-3">Amount (USD)</th>
+                            <th className="py-2.5 px-3">Amount</th>
                             <th className="py-2.5 px-3">Status</th>
-                            <th className="py-2.5 px-3">Provenance</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-[#221d17]">
@@ -765,22 +738,20 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                                 <td className="py-2.5 px-3">
                                   <button
                                     onClick={() => onSelectEntity(edge.source)}
-                                    className="font-bold text-slate-800 dark:text-[#f4ede1] hover:underline text-left block"
+                                    className="font-semibold text-slate-800 dark:text-[#f4ede1] hover:underline text-left block"
                                   >
                                     {source?.name || edge.source}
                                   </button>
-                                  <span className="text-[10px] text-slate-400 font-mono">{edge.source}</span>
                                 </td>
                                 <td className="py-2.5 px-3">
                                   <button
                                     onClick={() => onSelectEntity(edge.target)}
-                                    className="font-bold text-slate-800 dark:text-[#f4ede1] hover:underline text-left block"
+                                    className="font-semibold text-slate-800 dark:text-[#f4ede1] hover:underline text-left block"
                                   >
                                     {target?.name || edge.target}
                                   </button>
-                                  <span className="text-[10px] text-slate-400 font-mono">{edge.target}</span>
                                 </td>
-                                <td className="py-2.5 px-3 font-mono capitalize text-slate-600 dark:text-[#b8ad99]">
+                                <td className="py-2.5 px-3 capitalize text-slate-600 dark:text-[#b8ad99]">
                                   {edge.type.replace('_', ' ')}
                                 </td>
                                 <td className="py-2.5 px-3 font-mono text-slate-500 dark:text-[#8f8270]">
@@ -789,7 +760,7 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                                 <td className="py-2.5 px-3 font-mono font-bold text-amber-600 dark:text-[#d4af37]">
                                   {edge.amountUSD ? `$${edge.amountUSD.toLocaleString()}` : '—'}
                                 </td>
-                                <td className="py-2.5 px-3 font-mono">
+                                <td className="py-2.5 px-3">
                                   <span
                                     className={`px-1.5 py-0.5 rounded text-[10px] capitalize ${
                                       edge.verificationStatus === 'verified' || edge.verificationStatus === 'verified_fact'
@@ -799,9 +770,6 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                                   >
                                     {edge.verificationStatus.replace('_', ' ')}
                                   </span>
-                                </td>
-                                <td className="py-2.5 px-3 font-mono text-[10px] text-cyan-600 dark:text-cyan-bright">
-                                  {edge.admiraltyCode || 'B2 (Reliable)'}
                                 </td>
                               </tr>
                             );
@@ -817,31 +785,29 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
         </div>
       )}
 
-      {/* =========================================================================
-          TAB 2: AML FLOW MONITORING & RADAR
-      ========================================================================= */}
+      {/* TAB 2: ALL TRANSFERS */}
       {activeTab === 'monitoring' && (
         <div className="space-y-6 animate-in fade-in duration-150">
           {/* Analytics KPI Row */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 rounded-xl glass-panel border border-slate-200 dark:border-[#2f2a23] shadow-xs">
-              <div className="text-[11px] font-mono uppercase text-slate-500 dark:text-[#8f8270]">Total Volume</div>
+              <div className="text-xs text-slate-500 dark:text-[#8f8270]">Total Volume</div>
               <div className="text-2xl font-bold font-mono text-slate-900 dark:text-[#f4ede1] mt-1">
                 ${(transactions.reduce((acc, t) => acc + t.amountUSD, 0) / 1000000).toFixed(1)}M
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-[#8f8270] mt-1">{transactions.length} recorded transfers</div>
+              <div className="text-[11px] text-slate-500 dark:text-[#8f8270] mt-1">{transactions.length} transfers</div>
             </div>
 
             <div className="p-4 rounded-xl glass-panel border border-slate-200 dark:border-[#2f2a23] shadow-xs">
-              <div className="text-[11px] font-mono uppercase text-slate-500 dark:text-[#8f8270]">Flagged Transfers</div>
+              <div className="text-xs text-slate-500 dark:text-[#8f8270]">Flagged Transfers</div>
               <div className="text-2xl font-bold font-mono text-amber-600 dark:text-[#d4af37] mt-1">
                 {transactions.filter((t) => t.isFlagged).length}
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-[#8f8270] mt-1">Exceeds threshold or structured</div>
+              <div className="text-[11px] text-slate-500 dark:text-[#8f8270] mt-1">Large or unusual amounts</div>
             </div>
 
             <div className="p-4 rounded-xl glass-panel border border-slate-200 dark:border-[#2f2a23] shadow-xs">
-              <div className="text-[11px] font-mono uppercase text-slate-500 dark:text-[#8f8270]">Avg Transfer Value</div>
+              <div className="text-xs text-slate-500 dark:text-[#8f8270]">Average Transfer</div>
               <div className="text-2xl font-bold font-mono text-sky-600 dark:text-[#dfd5bf] mt-1">
                 $
                 {(
@@ -851,33 +817,20 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                 ).toFixed(0)}
                 k
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-[#8f8270] mt-1">Average transfer size</div>
-            </div>
-
-            <div className="p-4 rounded-xl glass-panel border border-slate-200 dark:border-[#2f2a23] shadow-xs">
-              <div className="text-[11px] font-mono uppercase text-slate-500 dark:text-[#8f8270]">Currencies Tracked</div>
-              <div className="text-lg font-bold font-mono text-indigo-700 dark:text-[#dfd5bf] mt-1">USD • EUR • BTC • USDT</div>
-              <div className="text-[10px] text-slate-500 dark:text-[#8f8270] mt-1">Fiat &amp; crypto assets</div>
+              <div className="text-[11px] text-slate-500 dark:text-[#8f8270] mt-1">Per transaction</div>
             </div>
           </div>
 
           {/* Transaction Volume Chart */}
           <div className="p-5 rounded-xl glass-panel space-y-4 border border-slate-200 dark:border-[#2f2a23] shadow-sm">
             <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">
-                  Quarterly Transaction Volume
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-[#8f8270]">
-                  Aggregated transfer volume across accounts by quarter
-                </p>
-              </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-100 dark:bg-[#1f1b16] border border-amber-300 dark:border-[#42392e] text-amber-700 dark:text-[#dfd5bf] font-semibold">
-                FLOWS
-              </span>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">
+                Volume Over Time
+              </h3>
+              <span className="text-xs text-slate-500 dark:text-[#8f8270]">Quarterly (USD)</span>
             </div>
 
-            <div className="h-60 w-full">
+            <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={volumeChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <XAxis dataKey="period" stroke={isDark ? '#736b5d' : '#94a3b8'} fontSize={11} tickLine={false} />
@@ -891,7 +844,7 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                       color: isDark ? '#f4ede1' : '#0f172a',
                       boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.5)' : '0 4px 6px -1px rgb(0 0 0 / 0.1)',
                     }}
-                    formatter={(val: any) => [`$${val}M USD`, 'Quarterly Flow']}
+                    formatter={(val: any) => [`$${val}M USD`, 'Volume']}
                   />
                   <Bar dataKey="volumeM" fill={isDark ? '#dfd5bf' : '#f59e0b'} radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -899,128 +852,54 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
             </div>
           </div>
 
-          {/* Configurable Detection Thresholds */}
-          <div className="p-3.5 rounded-xl glass-panel space-y-2.5 border border-slate-200 dark:border-[#2f2a23] shadow-xs">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-amber-500 dark:text-[#dfd5bf]" />
-                <span className="text-xs font-mono font-bold text-slate-900 dark:text-[#f4ede1] uppercase">
-                  Detection Filters
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
-              <div>
-                <label className="block text-slate-500 dark:text-[#8f8270] text-[10px] uppercase mb-1">
-                  High Amount Floor:
-                </label>
-                <select
-                  value={highVolumeThreshold}
-                  onChange={(e) => setHighVolumeThreshold(Number(e.target.value))}
-                  className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none"
-                >
-                  <option value="1000000">&gt; $1,000,000 USD</option>
-                  <option value="2500000">&gt; $2,500,000 USD</option>
-                  <option value="5000000">&gt; $5,000,000 USD (Default)</option>
-                  <option value="10000000">&gt; $10,000,000 USD</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-slate-500 dark:text-[#8f8270] text-[10px] uppercase mb-1">
-                  Smurfing Ceiling (&lt; CTR):
-                </label>
-                <select
-                  value={smurfingCeiling}
-                  onChange={(e) => setSmurfingCeiling(Number(e.target.value))}
-                  className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none"
-                >
-                  <option value="5000">&lt; $5,000 USD</option>
-                  <option value="10000">&lt; $10,000 USD (Statutory CTR)</option>
-                  <option value="15000">&lt; $15,000 USD</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-slate-500 dark:text-[#8f8270] text-[10px] uppercase mb-1">
-                  Date Range:
-                </label>
-                <div className="flex items-center gap-1">
-                  <input
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="w-1/2 bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded px-2 py-1 text-[11px] text-slate-900 dark:text-[#f4ede1]"
-                  />
-                  <span className="text-slate-400 text-[10px]">to</span>
-                  <input
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="w-1/2 bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded px-2 py-1 text-[11px] text-slate-900 dark:text-[#f4ede1]"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Transaction Filter and Search Controls */}
+          {/* Simple Filter Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#12100e] p-4 rounded-xl border border-slate-200 dark:border-[#2f2a23] shadow-sm backdrop-blur-md">
-            <div className="relative flex-1 min-w-[240px]">
+            <div className="relative flex-1 min-w-[220px]">
               <Search className="w-4 h-4 text-slate-400 dark:text-[#8f8270] absolute left-3 top-2.5" />
               <input
                 type="text"
-                placeholder="Search by source/target name, account ID, or transaction code..."
+                placeholder="Search by person, account, or ID..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg pl-9 pr-4 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] placeholder-slate-400 dark:placeholder-[#8f8270] focus:outline-none focus:border-amber-400 dark:focus:border-[#dfd5bf] font-mono"
+                className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg pl-9 pr-4 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] placeholder-slate-400 dark:placeholder-[#8f8270] focus:outline-none focus:border-amber-400 dark:focus:border-[#dfd5bf]"
               />
             </div>
 
-            {/* Anomaly Filter */}
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono text-slate-500 dark:text-[#8f8270]">Triage:</span>
-              <select
-                value={flagFilter}
-                onChange={(e) => setFlagFilter(e.target.value as any)}
-                className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none focus:border-amber-400 dark:focus:border-[#dfd5bf]"
-              >
-                <option value="all">All Transactions ({transactions.length})</option>
-                <option value="flagged">Flagged Anomalies Only</option>
-                <option value="normal">Normal Transfers Only</option>
-              </select>
-            </div>
+            <select
+              value={flagFilter}
+              onChange={(e) => setFlagFilter(e.target.value as any)}
+              className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] focus:outline-none"
+            >
+              <option value="all">All Transfers ({transactions.length})</option>
+              <option value="flagged">Flagged Only</option>
+              <option value="normal">Normal Only</option>
+            </select>
 
-            {/* Min Amount Filter */}
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono text-slate-500 dark:text-[#8f8270]">Min Amount:</span>
-              <select
-                value={minAmount}
-                onChange={(e) => setMinAmount(Number(e.target.value))}
-                className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none focus:border-amber-400 dark:focus:border-[#dfd5bf]"
-              >
-                <option value="0">Any Amount</option>
-                <option value="1000000">&gt; $1,000,000 USD</option>
-                <option value="5000000">&gt; $5,000,000 USD</option>
-                <option value="10000000">&gt; $10,000,000 USD</option>
-              </select>
-            </div>
+            <select
+              value={minAmount}
+              onChange={(e) => setMinAmount(Number(e.target.value))}
+              className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] focus:outline-none"
+            >
+              <option value="0">Any Amount</option>
+              <option value="1000000">Over $1M</option>
+              <option value="5000000">Over $5M</option>
+              <option value="10000000">Over $10M</option>
+            </select>
           </div>
 
-          {/* Transactions Ledger Table */}
+          {/* Transactions Table */}
           <div className="rounded-xl glass-panel overflow-hidden border border-slate-200 dark:border-[#2f2a23] shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-[#2f2a23] bg-slate-50/50 dark:bg-[#12100e] text-slate-500 dark:text-[#8f8270] font-mono text-[11px] uppercase">
-                    <th className="py-3 px-4">Tx Reference</th>
-                    <th className="py-3 px-4">Source Entity</th>
-                    <th className="py-3 px-4">Destination Entity</th>
-                    <th className="py-3 px-4">Amount (USD)</th>
-                    <th className="py-3 px-4">Timestamp</th>
-                    <th className="py-3 px-4">Triage Status</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
+                  <tr className="border-b border-slate-200 dark:border-[#2f2a23] bg-slate-50/50 dark:bg-[#12100e] text-slate-500 dark:text-[#8f8270] text-[11px] uppercase">
+                    <th className="py-3 px-4">ID</th>
+                    <th className="py-3 px-4">From</th>
+                    <th className="py-3 px-4">To</th>
+                    <th className="py-3 px-4">Amount</th>
+                    <th className="py-3 px-4">Date</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-[#221d17]">
@@ -1035,14 +914,12 @@ export const TransactionAnalysis: React.FC<TransactionAnalysisProps> = ({
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-semibold text-slate-900 dark:text-[#f4ede1]">{tx.sourceName}</div>
-                        <div className="text-[10px] text-slate-400 dark:text-[#8f8270] font-mono">{tx.sourceId}</div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-semibold text-slate-900 dark:text-[#f4ede1]">{tx.targetName}</div>
-                        <div className="text-[10px] text-slate-400 dark:text-[#8f8270] font-mono">{tx.targetId}</div>
                       </td>
                       <td className="py-3 px-4 font-mono font-bold text-amber-600 dark:text-[#d4af37]">
-                        ${tx.amountUSD.toLocaleString()} USD
+                        ${tx.amountUSD.toLocaleString()}
                       </td>
                       <td className="py-3 px-4 text-slate-600 dark:text-[#8f8270] font-mono">{tx.date || '2024-03-15'}</td>
                       <td className="py-3 px-4">

@@ -373,23 +373,19 @@ export const CaseManagement: React.FC<CaseManagementProps> = ({
             <div className="p-6 rounded-xl glass-panel space-y-4 border border-slate-200 dark:border-[#2f2a23] shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono px-2.5 py-1 rounded bg-blue-100 dark:bg-[#1f1b16] border border-blue-300 dark:border-[#42392e] text-blue-700 dark:text-[#dfd5bf] font-bold">
+                  <span className="text-xs font-mono px-2.5 py-1 rounded bg-blue-100 dark:bg-[#1f1b16] border border-blue-300 dark:border-[#42392e] text-blue-700 dark:text-[#dfd5bf] font-semibold">
                     {activeCase.id}
                   </span>
-                  <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-red-100 dark:bg-[#201413] border border-red-300 dark:border-[#c27d78]/30 text-red-700 dark:text-[#c27d78] flex items-center gap-1 font-semibold">
-                    <Lock className="w-3 h-3" /> {activeCase.classification}
-                  </span>
-                  <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-sky-100 dark:bg-[#191612] text-sky-800 dark:text-[#dfd5bf] border border-sky-200 dark:border-[#383127] font-semibold">
-                    Status: {activeCase.status.replace(/_/g, ' ')}
+                  <span className="text-xs uppercase px-2 py-0.5 rounded bg-sky-100 dark:bg-[#191612] text-sky-800 dark:text-[#dfd5bf] border border-sky-200 dark:border-[#383127] font-semibold">
+                    {activeCase.status.replace(/_/g, ' ')}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-mono text-emerald-600 dark:text-[#7a9a83] flex items-center gap-1 font-semibold">
-                    <Clock className="w-3.5 h-3.5" /> Opened: {activeCase.dateOpened} (Updated: {activeCase.lastUpdated})
+                  <span className="text-xs text-slate-500 dark:text-[#8f8270] flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" /> Updated {activeCase.lastUpdated}
                   </span>
 
-                  {/* Edit Case File Button */}
                   <button
                     onClick={() => {
                       setEditFormData({
@@ -410,21 +406,18 @@ export const CaseManagement: React.FC<CaseManagementProps> = ({
                       setFormErrors({});
                       setShowEditModal(true);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1f1b16] hover:dark:bg-[#28221b] border border-slate-300 dark:border-[#42392e] text-slate-800 dark:text-[#dfd5bf] font-mono text-xs flex items-center gap-1.5 transition font-semibold"
-                    title="Edit Case Details, Status, Entities, and Tasks"
+                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1f1b16] hover:dark:bg-[#28221b] border border-slate-300 dark:border-[#42392e] text-slate-800 dark:text-[#dfd5bf] text-xs flex items-center gap-1.5 transition font-semibold"
                   >
-                    <Edit3 className="w-3.5 h-3.5" /> Edit Case File
+                    <Edit3 className="w-3.5 h-3.5" /> Edit
                   </button>
                 </div>
               </div>
 
               <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-[#f4ede1]">{activeCase.title}</h2>
-                <div className="text-xs font-mono text-cyan-700 dark:text-[#dfd5bf] mt-1 font-semibold flex items-center gap-2">
+                <div className="text-xs text-cyan-700 dark:text-[#dfd5bf] mt-1 font-medium flex items-center gap-2">
                   <User className="w-3.5 h-3.5 text-slate-400" />
                   <span>Lead: {activeCase.leadInvestigator}</span>
-                  <span>•</span>
-                  <span>{activeCase.assignedAgency}</span>
                 </div>
                 <p className="text-xs text-slate-700 dark:text-[#cfc1ab] mt-3 leading-relaxed bg-slate-50 dark:bg-[#100f0d] p-4 rounded-xl border border-slate-200 dark:border-[#25201a]">
                   {activeCase.summary}
@@ -434,37 +427,37 @@ export const CaseManagement: React.FC<CaseManagementProps> = ({
               {/* Case Metrics Row */}
               <div className="grid grid-cols-3 gap-3 pt-2">
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#100f0d] border border-slate-200 dark:border-[#25201a] text-center shadow-xs">
-                  <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-[#8f8270]">Total Laundered</span>
+                  <span className="text-[11px] text-slate-500 dark:text-[#8f8270]">Tracked Funds</span>
                   <div className="text-base font-bold font-mono text-amber-600 dark:text-[#d4af37] mt-0.5">
                     ${(activeCase.totalLaunderedUSD / 1000000).toFixed(2)}M
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#100f0d] border border-slate-200 dark:border-[#25201a] text-center shadow-xs">
-                  <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-[#8f8270]">Target Entities</span>
+                  <span className="text-[11px] text-slate-500 dark:text-[#8f8270]">Entities</span>
                   <div className="text-base font-bold font-mono text-cyan-600 dark:text-[#dfd5bf] mt-0.5">
-                    {activeCase.targetEntities?.length || 0} Nodes
+                    {activeCase.targetEntities?.length || 0}
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#100f0d] border border-slate-200 dark:border-[#25201a] text-center shadow-xs">
-                  <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-[#8f8270]">Evidence Items</span>
+                  <span className="text-[11px] text-slate-500 dark:text-[#8f8270]">Records</span>
                   <div className="text-base font-bold font-mono text-purple-600 dark:text-[#c5b497] mt-0.5">
-                    {activeCase.evidenceItemsCount} Exhibits
+                    {activeCase.evidenceItemsCount}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Target Entities Subgraph */}
+            {/* Key Entities */}
             <div className="p-5 rounded-xl glass-panel space-y-3 border border-slate-200 dark:border-[#2f2a23] shadow-sm">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-mono uppercase text-slate-700 dark:text-[#dfd5bf] font-semibold tracking-wider">
-                  Attached Target Entities ({targetEntities.length})
+                <h3 className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf]">
+                  Key Entities ({targetEntities.length})
                 </h3>
                 <button
                   onClick={() => onNavigateToGraph(targetEntities[0]?.id)}
-                  className="text-xs text-cyan-600 dark:text-[#dfd5bf] hover:text-cyan-500 dark:hover:text-[#f4ede1] font-mono flex items-center gap-1 font-semibold"
+                  className="text-xs text-cyan-600 dark:text-[#dfd5bf] hover:underline flex items-center gap-1 font-semibold"
                 >
-                  Explore Subgraph in Canvas <ArrowRight className="w-3 h-3" />
+                  View in Graph <ArrowRight className="w-3 h-3" />
                 </button>
               </div>
 
@@ -475,14 +468,12 @@ export const CaseManagement: React.FC<CaseManagementProps> = ({
                     onClick={() => onSelectEntity(ent.id)}
                     className="p-3 rounded-lg bg-slate-50 dark:bg-[#100f0d] border border-slate-200 dark:border-[#25201a] hover:border-cyan-500/50 dark:hover:border-[#dfd5bf]/40 cursor-pointer transition flex items-center justify-between shadow-xs"
                   >
-                    <div>
-                      <div className="font-semibold text-xs text-slate-900 dark:text-[#f4ede1]">{ent.name}</div>
-                      <div className="text-[10px] text-slate-500 dark:text-[#8f8270] font-mono">
-                        {ent.id} • {ent.role}
-                      </div>
+                    <div className="min-w-0">
+                      <div className="font-semibold text-xs text-slate-900 dark:text-[#f4ede1] truncate">{ent.name}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-[#8f8270] truncate">{ent.role}</div>
                     </div>
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold ${
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold shrink-0 ml-2 ${
                         ent.riskLevel === 'critical'
                           ? 'bg-red-100 dark:bg-[#201413] text-red-700 dark:text-[#c27d78]'
                           : 'bg-amber-100 dark:bg-[#1f1b16] text-amber-700 dark:text-[#d4af37]'
@@ -495,17 +486,16 @@ export const CaseManagement: React.FC<CaseManagementProps> = ({
               </div>
             </div>
 
-            {/* Operational Follow-Up Tasks Checklist */}
+            {/* Tasks Checklist */}
             <div className="p-5 rounded-xl glass-panel space-y-3 border border-slate-200 dark:border-[#2f2a23] shadow-sm">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-mono uppercase text-slate-700 dark:text-[#dfd5bf] font-semibold tracking-wider flex items-center gap-1.5">
+                <h3 className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf] flex items-center gap-1.5">
                   <ListTodo className="w-4 h-4 text-emerald-600 dark:text-[#7a9a83]" />
-                  <span>Next Follow-Up Tasks</span>
-                  <span className="text-[10px] text-slate-500 dark:text-[#8f8270] lowercase">
-                    ({activeCase.followUpTasks?.filter((t) => t.completed).length || 0}/{(activeCase.followUpTasks || []).length} completed)
+                  <span>Tasks</span>
+                  <span className="text-[11px] text-slate-500 dark:text-[#8f8270] font-normal">
+                    ({activeCase.followUpTasks?.filter((t) => t.completed).length || 0}/{(activeCase.followUpTasks || []).length} done)
                   </span>
                 </h3>
-                <span className="text-[10px] font-mono text-slate-400">Click task to toggle status</span>
               </div>
 
               <div className="space-y-2">
@@ -519,7 +509,7 @@ export const CaseManagement: React.FC<CaseManagementProps> = ({
                       <input
                         type="checkbox"
                         checked={task.completed}
-                        onChange={() => {}} // handled by parent onClick
+                        onChange={() => {}}
                         className="rounded border-slate-300 text-sky-600 focus:ring-0 dark:bg-[#191612] dark:border-[#383127] cursor-pointer"
                       />
                       <span
@@ -533,39 +523,36 @@ export const CaseManagement: React.FC<CaseManagementProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-[10px] font-mono text-slate-500 dark:text-[#8f8270]">
-                      <span>{task.assignedTo?.split(' (')[0]?.split(' ')?.[0] || 'Investigator'}</span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded font-bold uppercase ${
-                          task.priority === 'critical'
-                            ? 'bg-rose-100 text-rose-700 dark:bg-[#201413] dark:text-[#c27d78]'
-                            : 'bg-slate-100 text-slate-700 dark:bg-[#1f1b16] dark:text-[#dfd5bf]'
-                        }`}
-                      >
-                        {task.priority}
-                      </span>
-                    </div>
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase shrink-0 ml-2 ${
+                        task.priority === 'critical'
+                          ? 'bg-rose-100 text-rose-700 dark:bg-[#201413] dark:text-[#c27d78]'
+                          : 'bg-slate-100 text-slate-700 dark:bg-[#1f1b16] dark:text-[#dfd5bf]'
+                      }`}
+                    >
+                      {task.priority}
+                    </span>
                   </div>
                 ))}
 
                 {(!activeCase.followUpTasks || activeCase.followUpTasks.length === 0) && (
-                  <p className="text-xs text-slate-400 font-mono italic">No operational follow-up tasks currently assigned.</p>
+                  <p className="text-xs text-slate-400 italic">No tasks assigned yet.</p>
                 )}
               </div>
             </div>
 
-            {/* Classified Investigator Notes */}
+            {/* Case Notes */}
             <div className="p-5 rounded-xl glass-panel space-y-3 border border-slate-200 dark:border-[#2f2a23] shadow-sm">
-              <h3 className="text-xs font-mono uppercase text-slate-700 dark:text-[#dfd5bf] font-semibold tracking-wider flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf] flex items-center gap-1.5">
                 <FileText className="w-3.5 h-3.5" />
-                <span>Classified Investigation Notes ({activeCase.notes?.length || 0})</span>
+                <span>Notes ({activeCase.notes?.length || 0})</span>
               </h3>
 
               <div className="space-y-2">
                 {(activeCase.notes || []).map((note, idx) => (
                   <div
                     key={idx}
-                    className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#100f0d] border border-slate-200 dark:border-[#25201a] text-xs font-mono text-slate-700 dark:text-[#cfc1ab] flex items-start gap-2"
+                    className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#100f0d] border border-slate-200 dark:border-[#25201a] text-xs text-slate-700 dark:text-[#cfc1ab] flex items-start gap-2"
                   >
                     <span className="text-sky-600 dark:text-[#dfd5bf] font-bold shrink-0">•</span>
                     <span>{note}</span>
@@ -573,32 +560,26 @@ export const CaseManagement: React.FC<CaseManagementProps> = ({
                 ))}
 
                 {(!activeCase.notes || activeCase.notes.length === 0) && (
-                  <p className="text-xs text-slate-400 font-mono italic">No investigator notes recorded.</p>
+                  <p className="text-xs text-slate-400 italic">No notes added yet.</p>
                 )}
               </div>
             </div>
 
-            {/* Chronological Evidence Timeline */}
+            {/* Timeline */}
             <div className="p-5 rounded-xl glass-panel space-y-3 border border-slate-200 dark:border-[#2f2a23] shadow-sm">
-              <h3 className="text-xs font-mono uppercase text-slate-700 dark:text-[#dfd5bf] font-semibold tracking-wider">
-                Chronological Investigation Timeline &amp; Evidence Exhibits
-              </h3>
+              <h3 className="text-xs font-semibold text-slate-700 dark:text-[#dfd5bf]">Timeline</h3>
 
               <div className="relative pl-6 space-y-4 border-l border-slate-200 dark:border-slate-800 mt-2">
                 {timelineEvents.slice(0, 4).map((evt) => (
                   <div key={evt.id} className="relative group">
-                    <span className="absolute -left-[31px] top-1 w-2.5 h-2.5 rounded-full bg-cyan-500 dark:bg-[#dfd5bf] border-2 border-white dark:border-[#100f0d] group-hover:scale-125 transition"></span>
+                    <span className="absolute -left-[31px] top-1 w-2.5 h-2.5 rounded-full bg-cyan-500 dark:bg-[#dfd5bf] border-2 border-white dark:border-[#100f0d]"></span>
                     <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#100f0d] border border-slate-200 dark:border-[#25201a] text-xs space-y-1 shadow-xs">
-                      <div className="flex items-center justify-between font-mono text-[11px]">
-                        <span className="text-cyan-600 dark:text-[#dfd5bf] font-bold">{evt.timestamp}</span>
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-cyan-600 dark:text-[#dfd5bf] font-semibold font-mono">{evt.timestamp}</span>
                         <span className="text-slate-500 dark:text-[#8f8270]">{evt.location}</span>
                       </div>
                       <h4 className="font-semibold text-slate-900 dark:text-[#f4ede1]">{evt.title}</h4>
                       <p className="text-slate-600 dark:text-[#cfc1ab] text-[11px]">{evt.description}</p>
-                      <div className="pt-1 flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-[#8f8270]">
-                        <span>Ref: {evt.evidenceRef}</span>
-                        <span className="text-emerald-600 dark:text-[#7a9a83] font-semibold">Admiralty {evt.admiraltyCode}</span>
-                      </div>
                     </div>
                   </div>
                 ))}

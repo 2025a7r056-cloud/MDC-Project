@@ -134,71 +134,58 @@ export const EntityExplorer: React.FC<EntityExplorerProps> = ({
 
       {/* Filter and Search Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#12100e] p-4 rounded-xl border border-slate-200 dark:border-[#2f2a23] shadow-sm backdrop-blur-md">
-        {/* Search */}
-        <div className="relative flex-1 min-w-[240px]">
+        <div className="relative flex-1 min-w-[220px]">
           <Search className="w-4 h-4 text-slate-400 dark:text-[#8f8270] absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search by entity name, ID, alias, jurisdiction, or role..."
+            placeholder="Search by name, role, or location..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg pl-9 pr-4 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] placeholder-slate-400 dark:placeholder-[#8f8270] focus:outline-none focus:border-cyan dark:focus:border-[#dfd5bf] font-mono"
+            className="w-full bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg pl-9 pr-4 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] placeholder-slate-400 dark:placeholder-[#8f8270] focus:outline-none focus:border-cyan dark:focus:border-[#dfd5bf]"
           />
         </div>
 
-        {/* Type Filter */}
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono text-slate-500 dark:text-[#8f8270]">Type:</span>
-          <select
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none focus:border-cyan dark:focus:border-[#dfd5bf]"
-          >
-            <option value="all">All Types</option>
-            <option value="person">Persons</option>
-            <option value="corporation">Corporations</option>
-            <option value="crypto_wallet">Crypto Wallets</option>
-            <option value="burner_phone">Burner Phones</option>
-            <option value="bank_account">Bank Accounts</option>
-            <option value="location">Locations</option>
-            <option value="vessel">Vessels</option>
-          </select>
-        </div>
+        <select
+          value={selectedType}
+          onChange={(e) => setSelectedType(e.target.value)}
+          className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] focus:outline-none"
+        >
+          <option value="all">All Types</option>
+          <option value="person">People</option>
+          <option value="corporation">Companies</option>
+          <option value="crypto_wallet">Crypto Wallets</option>
+          <option value="burner_phone">Phones</option>
+          <option value="bank_account">Bank Accounts</option>
+          <option value="location">Locations</option>
+          <option value="vessel">Vessels</option>
+        </select>
 
-        {/* Verification Status */}
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono text-slate-500 dark:text-[#8f8270]">Status:</span>
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none focus:border-cyan dark:focus:border-[#dfd5bf]"
-          >
-            <option value="all">All Statuses</option>
-            <option value="verified">Verified Facts</option>
-            <option value="allegation">Allegations</option>
-            <option value="hypothesis">Hypotheses</option>
-          </select>
-        </div>
+        <select
+          value={selectedStatus}
+          onChange={(e) => setSelectedStatus(e.target.value)}
+          className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] focus:outline-none"
+        >
+          <option value="all">All Statuses</option>
+          <option value="verified">Verified</option>
+          <option value="allegation">Unverified</option>
+          <option value="hypothesis">Suspected</option>
+        </select>
 
-        {/* Sort By */}
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono text-slate-500 dark:text-[#8f8270]">Sort:</span>
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
-            className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] font-mono focus:outline-none focus:border-cyan dark:focus:border-[#dfd5bf]"
-          >
-            <option value="risk">Risk Score (High → Low)</option>
-            <option value="degree">Centrality Degree</option>
-            <option value="name">Entity Name</option>
-            <option value="recent">Recently Seen</option>
-          </select>
-        </div>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as any)}
+          className="bg-slate-50 dark:bg-[#161412] border border-slate-300 dark:border-[#383127] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-[#f4ede1] focus:outline-none"
+        >
+          <option value="risk">Highest Risk</option>
+          <option value="degree">Most Connected</option>
+          <option value="name">Name (A–Z)</option>
+          <option value="recent">Most Recent</option>
+        </select>
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-[#8f8270]">
-        <span>Showing {filteredEntities.length} of {entities.length} entities</span>
+      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#8f8270]">
+        <span>Showing {filteredEntities.length} of {entities.length}</span>
         {search && (
           <button
             onClick={() => setSearch('')}
@@ -215,15 +202,15 @@ export const EntityExplorer: React.FC<EntityExplorerProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#12100e] text-[11px] font-mono uppercase text-slate-500 dark:text-[#b8ad99] tracking-wider">
-                  <th className="py-3 px-4">Entity ID</th>
-                  <th className="py-3 px-4">Name &amp; Role</th>
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#12100e] text-[11px] uppercase text-slate-500 dark:text-[#b8ad99] tracking-wider">
+                  <th className="py-3 px-4">ID</th>
+                  <th className="py-3 px-4">Name</th>
                   <th className="py-3 px-4">Type</th>
-                  <th className="py-3 px-4">Jurisdiction</th>
+                  <th className="py-3 px-4">Location</th>
                   <th className="py-3 px-4 text-center">Status</th>
-                  <th className="py-3 px-4 text-center">Risk Score</th>
-                  <th className="py-3 px-4 text-center">Connections</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4 text-center">Risk</th>
+                  <th className="py-3 px-4 text-center">Links</th>
+                  <th className="py-3 px-4 text-right">View</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60">

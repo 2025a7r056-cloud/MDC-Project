@@ -59,13 +59,12 @@ export const InvestigationAssistant: React.FC<InvestigationAssistantProps> = ({
     {
       id: 'msg-0',
       sender: 'assistant',
-      timestamp: '19:00:00',
-      text: 'CrimeGraph AI Analytical Agent active. Grounded in network topology, Admiralty-verified evidence, and graph traversal algorithms. How can I assist your investigation?',
+      timestamp: 'Now',
+      text: 'Ask any question about the people, companies, or money transfers in this network.',
     },
   ]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Exact 7 Recommended Query Prompts from Requirements
   const SUGGESTED_QUERIES = [
     'Show the highest-risk entity',
     'Find the shortest path between Victor Vance and Lucian Drake',
@@ -73,7 +72,6 @@ export const InvestigationAssistant: React.FC<InvestigationAssistantProps> = ({
     'Explain why ENT-001 is flagged',
     'Summarize the primary criminal cell',
     'Which entities bridge different clusters?',
-    'What evidence links Golden Horizon Ltd to offshore accounts?',
   ];
 
   useEffect(() => {
@@ -314,14 +312,9 @@ export const InvestigationAssistant: React.FC<InvestigationAssistantProps> = ({
             <Bot className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-[#f4ede1] flex items-center gap-1.5 font-mono">
-              CrimeGraph AI Assistant
-              <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-300 dark:border-emerald-600/30">
-                REASONING ACTIVE
-              </span>
-            </h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-[#f4ede1]">AI Assistant</h3>
             <p className="text-[11px] text-slate-500 dark:text-[#8f8270]">
-              Network Science &amp; Admiralty-Grounded Forensic Engine
+              Ask questions about the network in plain English
             </p>
           </div>
         </div>
@@ -335,8 +328,8 @@ export const InvestigationAssistant: React.FC<InvestigationAssistantProps> = ({
 
       {/* Suggested Query Chips */}
       <div className="p-3 border-b border-slate-200 dark:border-[#25201a] bg-slate-50/50 dark:bg-[#12100e] overflow-x-auto">
-        <span className="text-[10px] font-mono text-slate-500 dark:text-[#8f8270] uppercase font-bold block mb-1.5 flex items-center gap-1">
-          <Sparkles className="w-3 h-3 text-amber-500 dark:text-[#dfd5bf]" /> Recommended Forensic Queries:
+        <span className="text-[11px] text-slate-500 dark:text-[#8f8270] font-medium block mb-1.5">
+          Try asking:
         </span>
         <div className="flex flex-wrap gap-1.5">
           {SUGGESTED_QUERIES.map((query, i) => (

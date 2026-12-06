@@ -138,134 +138,96 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
 
   const axisStroke = isDark ? '#736b5d' : '#94a3b8';
 
-  // Plain-English analytical explanations for each KPI metric
+  // Plain-English explanations for each metric
   const kpiDetails: Record<string, KpiDetail> = {
     entities: {
       id: 'entities',
-      name: 'Targets & Entities',
+      name: 'People & Entities',
       value: totalEntities,
-      badge: '18 Active Targets',
-      measures: 'People, shell companies, crypto wallets, burner phones, bank accounts, and vessels tracked in this case.',
-      formula: 'Count of all active targets',
-      calculation: '18 active entities across 7 intelligence categories.',
-      investigativeImportance: 'Represents every person of interest, offshore company, and digital endpoint under active review.',
+      badge: `${totalEntities} Tracked`,
+      measures: 'People, companies, bank accounts, and wallets included in the current dataset.',
+      formula: 'Total entities',
+      calculation: `${totalEntities} entities across the network.`,
+      investigativeImportance: 'Gives you a single view of every person, company, and account involved.',
       targetTab: 'entities',
-      targetTabLabel: 'View in Entity Explorer',
+      targetTabLabel: 'View All Entities',
     },
     relationships: {
       id: 'relationships',
-      name: 'Network Connections',
+      name: 'Connections',
       value: totalRelationships,
-      badge: '26 Verified Links',
-      measures: 'Direct links between entities: wire transfers, corporate ownership, burner calls, and cargo movements.',
-      formula: 'Count of verified links',
-      calculation: '26 connections linking 18 entities, totaling over $42.5M in tracked capital.',
-      investigativeImportance: 'Reveals hidden relationships between seemingly legitimate businesses and criminal syndicates.',
+      badge: `${totalRelationships} Links`,
+      measures: 'Recorded links between entities, such as money transfers, ownership, or calls.',
+      formula: 'Total links',
+      calculation: `${totalRelationships} verified links.`,
+      investigativeImportance: 'Shows how seemingly separate people and companies are connected.',
       targetTab: 'network',
-      targetTabLabel: 'Explore in Network Graph',
-    },
-    cases: {
-      id: 'cases',
-      name: 'Active Cases',
-      value: activeCases.length,
-      badge: '3 Ongoing Cases',
-      measures: 'Multi-agency operational taskforce files currently open and coordinating intelligence.',
-      formula: 'Count of open and active cases',
-      calculation: '3 active cases: Operation Blackthorn, Hydra-Vanguard, and Blue Leviathan.',
-      investigativeImportance: 'Organizes evidence, suspects, and warrants for courtroom indictment readiness.',
-      targetTab: 'cases',
-      targetTabLabel: 'Manage Investigation Cases',
+      targetTabLabel: 'Open Network Graph',
     },
     transactions: {
       id: 'transactions',
-      name: 'Flagged Money Flows',
+      name: 'Flagged Transfers',
       value: flaggedTransactions.length,
-      badge: '5 High-Value Transfers',
-      measures: 'Large financial transfers exceeding $1,000,000 USD or exhibiting suspicious smurfing patterns.',
-      formula: 'Transfers > $1,000,000 USD',
-      calculation: '5 flagged transactions totaling $19.5M USD across 5 primary accounts.',
-      investigativeImportance: 'Follows the money trail to uncover beneficial owners and support asset forfeiture.',
+      badge: `${flaggedTransactions.length} Flagged`,
+      measures: 'Large or unusual money transfers over $1,000,000 that require review.',
+      formula: 'Transfers > $1M',
+      calculation: `${flaggedTransactions.length} high-value transfers detected.`,
+      investigativeImportance: 'Highlights where large sums of money are moving so you can trace the source.',
       targetTab: 'transactions',
-      targetTabLabel: 'Inspect in Money Flows',
-    },
-    density: {
-      id: 'density',
-      name: 'Network Connectivity',
-      value: `${(parseFloat(networkDensity) * 100).toFixed(0)}%`,
-      badge: '17% Connected',
-      measures: 'The percentage of possible connections that actually exist between targets in this network.',
-      formula: 'Actual Links ÷ Total Possible Links',
-      calculation: '52 connections out of 306 possible (17.0% connectivity).',
-      investigativeImportance: 'A low percentage confirms a compartmentalized syndicate designed to isolate compromised cells.',
-      targetTab: 'ai',
-      targetTabLabel: 'Analyze in AI Engine',
+      targetTabLabel: 'Trace Transactions',
     },
     high_risk: {
       id: 'high_risk',
-      name: 'High-Risk Suspects',
+      name: 'High Risk',
       value: highRiskEntities.length,
-      badge: '5 Priority Targets',
-      measures: 'Suspects and entities with the highest risk scores based on transaction volume and criminal ties.',
-      formula: 'Entities with High or Critical Risk',
-      calculation: '5 key targets requiring immediate investigative priority.',
-      investigativeImportance: 'Helps analysts prioritize surveillance and subpoenas on syndicate leadership first.',
-      targetTab: 'entities',
-      targetTabLabel: 'View High-Risk Dossiers',
+      badge: `${highRiskEntities.length} Priority`,
+      measures: 'People and accounts with the highest risk scores based on activity and links.',
+      formula: 'High or Critical Risk',
+      calculation: `${highRiskEntities.length} priority items.`,
+      investigativeImportance: 'Helps you focus on the most important leads first.',
+      targetTab: 'alerts',
+      targetTabLabel: 'Review Alerts',
     },
   };
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
-      {/* ============================================================ */}
-      {/* 1. Clean Executive Hero Banner */}
-      {/* ============================================================ */}
+      {/* 1. Clean Hero Header */}
       <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-[#2f2a23] bg-gradient-to-r from-slate-50 via-sky-50/20 to-slate-50 dark:from-[#110f0d] dark:via-[#161411] dark:to-[#110f0d] p-6 sm:p-7 shadow-xs transition-colors duration-200">
-        <div className="absolute -right-8 -top-8 w-56 h-56 bg-[#dfd5bf]/5 rounded-full blur-3xl pointer-events-none"></div>
-
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 relative z-10">
           <div className="max-w-2xl space-y-1.5">
-            <div className="flex items-center gap-2 font-mono text-[11px] text-sky-700 dark:text-[#dfd5bf] tracking-wider uppercase font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              Investigation Command Center
-            </div>
-
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#f4ede1] tracking-tight">
-              Understand Connections. Trace Transactions. Investigate Patterns.
+              Understand Connections. Trace Transactions. Spot Patterns.
             </h1>
-
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-[#b8ad99] leading-relaxed">
-              Explore suspect relationships, follow financial trails, and surface criminal network patterns.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-[#b8ad99]">
+              Explore relationships, follow money flows, and review key alerts in one simple workspace.
             </p>
           </div>
 
-          {/* Quick Actions */}
           <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              onClick={() => onNavigate('network')}
+              className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white dark:bg-[#dfd5bf] dark:text-[#080706] hover:dark:bg-[#e8dec8] font-semibold text-xs transition flex items-center gap-2 shadow-sm"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Explore Network</span>
+            </button>
+
             {onStartDemo && (
               <button
                 onClick={onStartDemo}
-                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white dark:bg-[#dfd5bf] dark:text-[#080706] hover:dark:bg-[#e8dec8] font-semibold text-xs transition flex items-center gap-2 shadow-sm"
+                className="px-3.5 py-2 rounded-lg bg-white dark:bg-[#1a1714] hover:bg-slate-50 dark:hover:bg-[#231f1a] border border-slate-300 dark:border-[#383127] text-slate-800 dark:text-[#dfd5bf] font-medium text-xs transition flex items-center gap-1.5 shadow-xs"
               >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Start Guided Demo</span>
+                <Play className="w-3.5 h-3.5 text-emerald-600 dark:text-[#dfd5bf]" />
+                <span>Guided Tour</span>
               </button>
             )}
-
-            <button
-              onClick={() => onNavigate('network')}
-              className="px-3.5 py-2 rounded-lg bg-white dark:bg-[#1a1714] hover:bg-slate-50 dark:hover:bg-[#231f1a] border border-slate-300 dark:border-[#383127] text-slate-800 dark:text-[#dfd5bf] font-medium text-xs transition flex items-center gap-1.5 shadow-xs"
-            >
-              <Share2 className="w-3.5 h-3.5 text-sky-600 dark:text-[#dfd5bf]" />
-              <span>Explore Graph</span>
-            </button>
           </div>
         </div>
       </div>
 
-      {/* ============================================================ */}
-      {/* 2. Primary Navigation Cards (Clean & Minimalist) */}
-      {/* ============================================================ */}
+      {/* 2. Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {/* Card 1: Network Graph */}
         <div
           onClick={() => onNavigate('network')}
           className="group p-4 rounded-xl glass-panel glass-panel-hover cursor-pointer border border-slate-200 dark:border-[#2f2a23] space-y-2 transition shadow-xs"
@@ -277,16 +239,11 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
             <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-[#dfd5bf] group-hover:translate-x-0.5 transition" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">
-              Network Graph
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-[#8f8270] mt-0.5">
-              Visualize targets and connected relationships.
-            </p>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">Network Graph</h3>
+            <p className="text-xs text-slate-500 dark:text-[#8f8270] mt-0.5">See how people and accounts connect.</p>
           </div>
         </div>
 
-        {/* Card 2: Transactions */}
         <div
           onClick={() => onNavigate('transactions')}
           className="group p-4 rounded-xl glass-panel glass-panel-hover cursor-pointer border border-slate-200 dark:border-[#2f2a23] space-y-2 transition shadow-xs"
@@ -298,24 +255,13 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
             <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 dark:group-hover:text-[#d4af37] group-hover:translate-x-0.5 transition" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">
-              Transactions
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-[#8f8270] mt-0.5">
-              Trace transfers and multi-hop account routes.
-            </p>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">Transactions</h3>
+            <p className="text-xs text-slate-500 dark:text-[#8f8270] mt-0.5">Follow money from source to target.</p>
           </div>
         </div>
 
-        {/* Card 3: AI Assistant */}
         <div
-          onClick={() => {
-            if (onOpenAssistant) {
-              onOpenAssistant();
-            } else {
-              onNavigate('ai');
-            }
-          }}
+          onClick={() => (onOpenAssistant ? onOpenAssistant() : onNavigate('ai'))}
           className="group p-4 rounded-xl glass-panel glass-panel-hover cursor-pointer border border-slate-200 dark:border-[#2f2a23] space-y-2 transition shadow-xs"
         >
           <div className="flex items-center justify-between">
@@ -325,16 +271,11 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
             <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-[#dfd5bf] group-hover:translate-x-0.5 transition" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">
-              AI Assistant
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-[#8f8270] mt-0.5">
-              Ask questions in plain English (Ctrl+K).
-            </p>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">Ask AI</h3>
+            <p className="text-xs text-slate-500 dark:text-[#8f8270] mt-0.5">Ask questions in plain English.</p>
           </div>
         </div>
 
-        {/* Card 4: Cases */}
         <div
           onClick={() => onNavigate('cases')}
           className="group p-4 rounded-xl glass-panel glass-panel-hover cursor-pointer border border-slate-200 dark:border-[#2f2a23] space-y-2 transition shadow-xs"
@@ -346,112 +287,69 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
             <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-[#7a9a83] group-hover:translate-x-0.5 transition" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">
-              Cases
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-[#8f8270] mt-0.5">
-              Manage evidence, taskforces, and warrants.
-            </p>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">Cases</h3>
+            <p className="text-xs text-slate-500 dark:text-[#8f8270] mt-0.5">Track open files and tasks.</p>
           </div>
         </div>
       </div>
 
-      {/* ============================================================ */}
-      {/* 3. Key Metrics Summary */}
-      {/* ============================================================ */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-        {/* Total Entities */}
-        <div 
+      {/* 3. Key Numbers (4 Clean Cards) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div
           onClick={() => setInspectedKpi(kpiDetails.entities)}
-          className="p-3.5 rounded-xl glass-panel glass-panel-hover cursor-pointer group border border-slate-200 dark:border-[#2f2a23] hover:border-sky-400 dark:hover:border-[#dfd5bf]/50 transition"
+          className="p-4 rounded-xl glass-panel glass-panel-hover cursor-pointer border border-slate-200 dark:border-[#2f2a23] hover:border-sky-400 dark:hover:border-[#dfd5bf]/50 transition"
         >
           <div className="flex items-center justify-between text-slate-500 dark:text-[#8f8270] mb-1">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Targets</span>
-            <Users className="w-3.5 h-3.5 text-sky-600 dark:text-[#dfd5bf]" />
+            <span className="text-xs font-medium">People &amp; Entities</span>
+            <Users className="w-4 h-4 text-sky-600 dark:text-[#dfd5bf]" />
           </div>
           <div className="text-2xl font-bold font-mono text-slate-900 dark:text-[#f4ede1]">{totalEntities}</div>
-          <div className="text-[10px] text-slate-400 dark:text-[#8f8270] mt-0.5">Tracked suspects</div>
+          <div className="text-[11px] text-slate-400 dark:text-[#8f8270] mt-0.5">In current dataset</div>
         </div>
 
-        {/* Identified Connections */}
-        <div 
+        <div
           onClick={() => setInspectedKpi(kpiDetails.relationships)}
-          className="p-3.5 rounded-xl glass-panel glass-panel-hover cursor-pointer group border border-slate-200 dark:border-[#2f2a23] hover:border-indigo-400 dark:hover:border-[#dfd5bf]/50 transition"
+          className="p-4 rounded-xl glass-panel glass-panel-hover cursor-pointer border border-slate-200 dark:border-[#2f2a23] hover:border-indigo-400 dark:hover:border-[#dfd5bf]/50 transition"
         >
           <div className="flex items-center justify-between text-slate-500 dark:text-[#8f8270] mb-1">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Connections</span>
-            <Share2 className="w-3.5 h-3.5 text-indigo-600 dark:text-[#c5b497]" />
+            <span className="text-xs font-medium">Connections</span>
+            <Share2 className="w-4 h-4 text-indigo-600 dark:text-[#c5b497]" />
           </div>
           <div className="text-2xl font-bold font-mono text-slate-900 dark:text-[#f4ede1]">{totalRelationships}</div>
-          <div className="text-[10px] text-slate-400 dark:text-[#8f8270] mt-0.5">Verified links</div>
+          <div className="text-[11px] text-slate-400 dark:text-[#8f8270] mt-0.5">Recorded links</div>
         </div>
 
-        {/* Active Investigations */}
-        <div 
-          onClick={() => setInspectedKpi(kpiDetails.cases)}
-          className="p-3.5 rounded-xl glass-panel glass-panel-hover cursor-pointer group border border-slate-200 dark:border-[#2f2a23] hover:border-blue-400 dark:hover:border-[#dfd5bf]/50 transition"
-        >
-          <div className="flex items-center justify-between text-slate-500 dark:text-[#8f8270] mb-1">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Active Cases</span>
-            <Briefcase className="w-3.5 h-3.5 text-blue-600 dark:text-[#dfd5bf]" />
-          </div>
-          <div className="text-2xl font-bold font-mono text-slate-900 dark:text-[#f4ede1]">{activeCases.length}</div>
-          <div className="text-[10px] text-slate-400 dark:text-[#8f8270] mt-0.5">Open operations</div>
-        </div>
-
-        {/* Flagged Transactions */}
-        <div 
+        <div
           onClick={() => setInspectedKpi(kpiDetails.transactions)}
-          className="p-3.5 rounded-xl glass-panel glass-panel-hover cursor-pointer group border border-slate-200 dark:border-[#2f2a23] hover:border-amber-400 dark:hover:border-[#dfd5bf]/50 transition"
+          className="p-4 rounded-xl glass-panel glass-panel-hover cursor-pointer border border-slate-200 dark:border-[#2f2a23] hover:border-amber-400 dark:hover:border-[#dfd5bf]/50 transition"
         >
           <div className="flex items-center justify-between text-slate-500 dark:text-[#8f8270] mb-1">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Flagged Money</span>
-            <TrendingUp className="w-3.5 h-3.5 text-amber-600 dark:text-[#d4af37]" />
+            <span className="text-xs font-medium">Flagged Transfers</span>
+            <TrendingUp className="w-4 h-4 text-amber-600 dark:text-[#d4af37]" />
           </div>
-          <div className="text-2xl font-bold font-mono text-amber-600 dark:text-[#d4af37]">$19.5M</div>
-          <div className="text-[10px] text-slate-400 dark:text-[#8f8270] mt-0.5">{flaggedTransactions.length} major wires</div>
+          <div className="text-2xl font-bold font-mono text-amber-600 dark:text-[#d4af37]">{flaggedTransactions.length}</div>
+          <div className="text-[11px] text-slate-400 dark:text-[#8f8270] mt-0.5">Over $1M threshold</div>
         </div>
 
-        {/* Network Density */}
-        <div 
-          onClick={() => setInspectedKpi(kpiDetails.density)}
-          className="p-3.5 rounded-xl glass-panel glass-panel-hover cursor-pointer group border border-slate-200 dark:border-[#2f2a23] hover:border-teal-400 dark:hover:border-[#dfd5bf]/50 transition"
-        >
-          <div className="flex items-center justify-between text-slate-500 dark:text-[#8f8270] mb-1">
-            <span className="text-[11px] font-medium uppercase tracking-wider">Density</span>
-            <Activity className="w-3.5 h-3.5 text-teal-600 dark:text-[#c5b497]" />
-          </div>
-          <div className="text-2xl font-bold font-mono text-teal-700 dark:text-[#dfd5bf]">17%</div>
-          <div className="text-[10px] text-slate-400 dark:text-[#8f8270] mt-0.5">Compartmentalized</div>
-        </div>
-
-        {/* High-Risk Targets */}
-        <div 
+        <div
           onClick={() => setInspectedKpi(kpiDetails.high_risk)}
-          className="p-3.5 rounded-xl glass-panel glass-panel-hover cursor-pointer group border border-slate-200 dark:border-[#2f2a23] hover:border-rose-400 dark:hover:border-[#dfd5bf]/50 transition"
+          className="p-4 rounded-xl glass-panel glass-panel-hover cursor-pointer border border-slate-200 dark:border-[#2f2a23] hover:border-rose-400 dark:hover:border-[#dfd5bf]/50 transition"
         >
           <div className="flex items-center justify-between text-slate-500 dark:text-[#8f8270] mb-1">
-            <span className="text-[11px] font-medium uppercase tracking-wider">High Risk</span>
-            <ShieldAlert className="w-3.5 h-3.5 text-rose-600 dark:text-[#c27d78]" />
+            <span className="text-xs font-medium">High Risk</span>
+            <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-[#c27d78]" />
           </div>
-          <div className="text-2xl font-bold font-mono text-rose-600 dark:text-[#c27d78]">
-            {highRiskEntities.length}
-          </div>
-          <div className="text-[10px] text-slate-400 dark:text-[#8f8270] mt-0.5">Priority review</div>
+          <div className="text-2xl font-bold font-mono text-rose-600 dark:text-[#c27d78]">{highRiskEntities.length}</div>
+          <div className="text-[11px] text-slate-400 dark:text-[#8f8270] mt-0.5">Needs review</div>
         </div>
       </div>
 
-      {/* ============================================================ */}
-      {/* 4. Visual Charts Row */}
-      {/* ============================================================ */}
+      {/* 4. Visual Overview: Activity Chart + Priority Leads */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Network Activity Over Time */}
         <div className="lg:col-span-2 p-5 rounded-xl glass-panel space-y-3 border border-slate-200 dark:border-[#2f2a23]">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">
-              Activity Over Time
-            </h3>
-            <span className="text-[10px] font-mono text-slate-500 dark:text-[#8f8270]">Last 6 Months</span>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">Activity Over Time</h3>
+            <span className="text-xs text-slate-500 dark:text-[#8f8270]">Last 6 months</span>
           </div>
 
           <div className="h-56 w-full">
@@ -483,7 +381,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
                 <Area
                   type="monotone"
                   dataKey="intercepts"
-                  name="Communications"
+                  name="Messages"
                   stroke={isDark ? '#c5b497' : '#8b5cf6'}
                   strokeWidth={2}
                   fillOpacity={1}
@@ -494,123 +392,15 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
           </div>
         </div>
 
-        {/* Entity Type Distribution */}
-        <div className="p-5 rounded-xl glass-panel space-y-3 border border-slate-200 dark:border-[#2f2a23]">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">Target Types</h3>
-            <span className="text-[10px] font-mono text-slate-500 dark:text-[#8f8270]">{totalEntities} Total</span>
-          </div>
-
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={entityTypeData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={40}
-                  outerRadius={68}
-                  paddingAngle={3}
-                  dataKey="value"
-                >
-                  {entityTypeData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={TYPE_COLORS[entry.name.replace(' ', '_')] || '#64748b'}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip contentStyle={chartTooltipStyle} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 text-[10px] font-mono pt-1 border-t border-slate-200 dark:border-slate-800">
-            {entityTypeData.slice(0, 6).map((item) => (
-              <div key={item.name} className="flex items-center gap-1.5 truncate">
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{
-                    backgroundColor: TYPE_COLORS[item.name.replace(' ', '_')] || '#64748b',
-                  }}
-                ></span>
-                <span className="text-slate-500 dark:text-[#8f8270] truncate">{item.name}:</span>
-                <span className="text-slate-800 dark:text-[#dfd5bf] font-bold ml-auto">{item.value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ============================================================ */}
-      {/* 5. Clean Operational Lists: Active Cases & Priority Targets */}
-      {/* ============================================================ */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Active Investigations */}
+        {/* High Risk Leads */}
         <div className="p-5 rounded-xl glass-panel space-y-3 border border-slate-200 dark:border-[#2f2a23]">
           <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-sky-600 dark:text-[#dfd5bf]" />
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">Active Cases</h3>
-            </div>
-            <button
-              onClick={() => onNavigate('cases')}
-              className="text-xs text-sky-700 dark:text-[#dfd5bf] hover:underline font-mono flex items-center gap-1"
-            >
-              View All ({cases.length}) <ArrowRight className="w-3 h-3" />
-            </button>
-          </div>
-
-          <div className="space-y-2">
-            {cases.slice(0, 3).map((c) => (
-              <div
-                key={c.id}
-                onClick={() => onSelectCase(c.id)}
-                className="p-3 rounded-lg bg-slate-50/70 dark:bg-[#12100e] border border-slate-200 dark:border-[#25201a] hover:border-sky-300 dark:hover:border-[#dfd5bf]/30 cursor-pointer transition flex items-center justify-between group shadow-xs"
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-xs text-sky-700 dark:text-[#dfd5bf]">
-                      {c.codeName}
-                    </span>
-                    <span
-                      className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded font-semibold ${
-                        c.priority === 'critical'
-                          ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-[#c27d78]'
-                          : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-[#d4af37]'
-                      }`}
-                    >
-                      {c.priority}
-                    </span>
-                  </div>
-                  <div className="text-xs text-slate-800 dark:text-slate-200 font-medium mt-0.5">{c.title}</div>
-                </div>
-
-                <div className="text-right text-[11px] font-mono">
-                  <span className="text-amber-600 dark:text-[#d4af37] font-semibold block">
-                    ${(c.totalLaunderedUSD / 1000000).toFixed(1)}M
-                  </span>
-                  <span className="text-slate-400 text-[10px]">Tracked</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* High Risk Entities Requiring Review */}
-        <div className="p-5 rounded-xl glass-panel space-y-3 border border-slate-200 dark:border-[#2f2a23]">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-[#c27d78]" />
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">
-                High-Risk Suspects
-              </h3>
-            </div>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1]">Priority Review</h3>
             <button
               onClick={() => onNavigate('entities')}
-              className="text-xs text-sky-700 dark:text-[#dfd5bf] hover:underline font-mono flex items-center gap-1"
+              className="text-xs text-sky-700 dark:text-[#dfd5bf] hover:underline flex items-center gap-1"
             >
-              All Suspects <ArrowRight className="w-3 h-3" />
+              View All <ArrowRight className="w-3 h-3" />
             </button>
           </div>
 
@@ -619,27 +409,22 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
               <div
                 key={entity.id}
                 onClick={() => onSelectEntity(entity.id)}
-                className="p-2.5 rounded-lg bg-slate-50/70 dark:bg-[#12100e] border border-slate-200 dark:border-[#25201a] hover:border-rose-300 dark:hover:border-[#c27d78]/30 cursor-pointer transition flex items-center justify-between group shadow-xs"
+                className="p-2.5 rounded-lg bg-slate-50/70 dark:bg-[#12100e] border border-slate-200 dark:border-[#25201a] hover:border-rose-300 dark:hover:border-[#c27d78]/30 cursor-pointer transition flex items-center justify-between group"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-[#c27d78]/30 flex items-center justify-center font-mono text-xs font-bold text-rose-700 dark:text-[#c27d78]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-7 h-7 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-[#c27d78]/30 flex items-center justify-center font-mono text-xs font-bold text-rose-700 dark:text-[#c27d78] shrink-0">
                     {entity.metrics.riskScore}
                   </div>
-                  <div>
-                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-sky-700 dark:group-hover:text-[#dfd5bf] transition">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
                       {entity.name}
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-[#8f8270] font-mono">
-                      <span className="capitalize">{entity.type.replace('_', ' ')}</span> • {entity.jurisdiction}
+                    <div className="text-[11px] text-slate-500 dark:text-[#8f8270] capitalize truncate">
+                      {entity.type.replace('_', ' ')}
                     </div>
                   </div>
                 </div>
-
-                <div className="text-right">
-                  <span className="text-[10px] font-mono text-sky-600 dark:text-[#dfd5bf] group-hover:underline flex items-center gap-0.5">
-                    View <ChevronRight className="w-3 h-3" />
-                  </span>
-                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-[#dfd5bf] shrink-0" />
               </div>
             ))}
           </div>

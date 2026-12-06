@@ -208,34 +208,32 @@ export const SettingsUserManagement: React.FC<SettingsUserManagementProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-[#231f1a] bg-slate-50 dark:bg-[#100f0d] text-[10px] font-mono uppercase text-slate-500 dark:text-[#8f8270]">
-                    <th className="py-2.5 px-3">Investigator</th>
+                  <tr className="border-b border-slate-200 dark:border-[#231f1a] bg-slate-50 dark:bg-[#100f0d] text-[10px] uppercase text-slate-500 dark:text-[#8f8270]">
+                    <th className="py-2.5 px-3">User</th>
                     <th className="py-2.5 px-3">Role</th>
-                    <th className="py-2.5 px-3">Clearance</th>
-                    <th className="py-2.5 px-3">Agency</th>
+                    <th className="py-2.5 px-3">Team</th>
                     <th className="py-2.5 px-3 text-right">Switch Role</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-[#231f1a] font-mono">
+                <tbody className="divide-y divide-slate-200 dark:divide-[#231f1a]">
                   {users.map((u) => (
                     <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-[#181512] transition">
                       <td className="py-2.5 px-3">
                         <div className="font-semibold text-slate-900 dark:text-[#f4ede1]">{u.name}</div>
-                        <div className="text-[10px] text-slate-500 dark:text-[#8f8270]">{u.email}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-[#8f8270]">{u.email}</div>
                       </td>
-                      <td className="py-2.5 px-3 text-amber-800 dark:text-[#dfd5bf] font-bold">{u.role}</td>
-                      <td className="py-2.5 px-3 text-red-600 dark:text-red-400 text-[10px]">{u.clearance}</td>
+                      <td className="py-2.5 px-3 text-amber-800 dark:text-[#dfd5bf] font-semibold">{u.role}</td>
                       <td className="py-2.5 px-3 text-slate-600 dark:text-[#8f8270] text-[11px]">{u.agency}</td>
                       <td className="py-2.5 px-3 text-right">
                         <button
                           onClick={() => onRoleChange(u.role as any)}
-                          className={`px-2 py-1 rounded text-[10px] font-bold transition ${
+                          className={`px-2.5 py-1 rounded text-[11px] font-semibold transition ${
                             currentRole === u.role
                               ? 'bg-cyan-600 text-white dark:bg-[#dfd5bf] dark:text-[#080706]'
                               : 'bg-slate-200 text-slate-700 hover:text-slate-900 dark:bg-[#1f1b16] dark:text-[#d4c5a9] dark:hover:text-[#f4ede1] dark:border dark:border-[#2f2a23]'
                           }`}
                         >
-                          {currentRole === u.role ? 'Active' : 'Assume Role'}
+                          {currentRole === u.role ? 'Active' : 'Use Role'}
                         </button>
                       </td>
                     </tr>
@@ -248,24 +246,24 @@ export const SettingsUserManagement: React.FC<SettingsUserManagementProps> = ({
           {/* Permissions Matrix */}
           <div className="p-5 rounded-xl glass-panel space-y-3 border border-slate-200 dark:border-[#231f1a]">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-[#f4ede1] flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 dark:text-emerald-400" /> Permissions Matrix
+              <ShieldCheck className="w-4 h-4 text-emerald-500 dark:text-emerald-400" /> Permissions
             </h3>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-[#231f1a] bg-slate-50 dark:bg-[#100f0d] text-[10px] font-mono uppercase text-slate-500 dark:text-[#8f8270]">
-                    <th className="py-2.5 px-3">System Capability</th>
+                  <tr className="border-b border-slate-200 dark:border-[#231f1a] bg-slate-50 dark:bg-[#100f0d] text-[10px] uppercase text-slate-500 dark:text-[#8f8270]">
+                    <th className="py-2.5 px-3">Feature</th>
                     <th className="py-2.5 px-2 text-center">Admin</th>
-                    <th className="py-2.5 px-2 text-center">Lead Inv</th>
+                    <th className="py-2.5 px-2 text-center">Lead</th>
                     <th className="py-2.5 px-2 text-center">Analyst</th>
-                    <th className="py-2.5 px-2 text-center">Field Agent</th>
+                    <th className="py-2.5 px-2 text-center">Viewer</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-[#231f1a] font-mono text-[11px]">
+                <tbody className="divide-y divide-slate-200 dark:divide-[#231f1a] text-[11px]">
                   {permissions.map((p, idx) => (
                     <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-[#181512]">
-                      <td className="py-2 px-3 text-slate-700 dark:text-[#d4c5a9] font-sans">{p.permission}</td>
+                      <td className="py-2 px-3 text-slate-700 dark:text-[#d4c5a9]">{p.permission}</td>
                       <td className="py-2 px-2 text-center">
                         {p.admin ? <span className="text-emerald-500 dark:text-emerald-400">✓</span> : <span className="text-slate-300 dark:text-[#383127]">✕</span>}
                       </td>

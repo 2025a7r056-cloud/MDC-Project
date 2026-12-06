@@ -110,30 +110,27 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({ logs }) => {
       {/* Audit Log Table */}
       <div className="rounded-xl glass-panel overflow-hidden border border-slate-200 dark:border-[#231f1a] shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs font-mono">
+          <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-[#231f1a] bg-slate-50 dark:bg-[#100f0d] text-[11px] uppercase text-slate-500 dark:text-[#8f8270] tracking-wider">
-                <th className="py-3 px-4">Event ID</th>
-                <th className="py-3 px-4">Timestamp</th>
-                <th className="py-3 px-4">User &amp; Role</th>
+                <th className="py-3 px-4">Time</th>
+                <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Action</th>
                 <th className="py-3 px-4">Target</th>
                 <th className="py-3 px-4">Description</th>
-                <th className="py-3 px-4 text-right">Hash</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-[#231f1a]">
               {filteredLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-100/70 dark:hover:bg-[#181512] transition">
-                  <td className="py-3 px-4 font-bold text-amber-800 dark:text-[#dfd5bf]">{log.id}</td>
-                  <td className="py-3 px-4 text-slate-500 dark:text-[#8f8270]">{log.timestamp}</td>
+                  <td className="py-3 px-4 text-slate-500 dark:text-[#8f8270] font-mono">{log.timestamp.replace('T', ' ').slice(0, 19)}</td>
                   <td className="py-3 px-4">
-                    <div className="text-slate-900 dark:text-[#f4ede1] font-bold">{log.user}</div>
-                    <div className="text-[10px] text-amber-800 dark:text-[#dfd5bf]">{log.userRole}</div>
+                    <div className="text-slate-900 dark:text-[#f4ede1] font-semibold">{log.user}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-[#8f8270]">{log.userRole}</div>
                   </td>
                   <td className="py-3 px-4">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded text-[10px] uppercase font-bold ${
+                      className={`inline-block px-2 py-0.5 rounded text-[10px] capitalize font-semibold ${
                         log.action === 'EXPORT_REPORT'
                           ? 'bg-red-100 dark:bg-[#201010] text-red-700 dark:text-[#e09090] border border-red-300 dark:border-[#4d2424]'
                           : log.action === 'VERIFY_EVIDENCE'
@@ -141,17 +138,14 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({ logs }) => {
                           : 'bg-slate-100 dark:bg-[#100f0d] text-slate-700 dark:text-[#dfd5bf] border border-slate-300 dark:border-[#231f1a]'
                       }`}
                     >
-                      {log.action}
+                      {log.action.toLowerCase().replace(/_/g, ' ')}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-amber-800 dark:text-[#dfd5bf] font-bold">
+                  <td className="py-3 px-4 text-amber-800 dark:text-[#dfd5bf] font-mono font-semibold">
                     {log.targetId || '—'}
                   </td>
-                  <td className="py-3 px-4 font-sans text-xs text-slate-700 dark:text-[#d4c5a9] max-w-sm">
+                  <td className="py-3 px-4 text-xs text-slate-700 dark:text-[#d4c5a9] max-w-md">
                     {log.details}
-                  </td>
-                  <td className="py-3 px-4 text-right text-[10px] text-slate-400 dark:text-[#736b5d] font-mono">
-                    {log.ipHash.slice(0, 12)}...
                   </td>
                 </tr>
               ))}
