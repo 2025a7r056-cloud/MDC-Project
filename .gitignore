@@ -25,7 +25,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.sqlite3
-data/
+/data/
 
 # Environment files
 .env*.local
